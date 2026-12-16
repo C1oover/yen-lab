@@ -48,16 +48,19 @@ pkgs.testers.runNixOSTest {
     worker = common;
     stranger = common;
     studio = { config, ... }: {
-      imports = [ common (lib.mkIf (config.specialisation != {}) (receiver plan.nodes.studio)) ];
-      # Keep intentional public ingress on an independent listener.
-      config.services.nginx = {
-        enable = true;
-        virtualHosts.public.locations."/".return = "200 'public-test'";
-      };
-      config.networking.firewall.allowedTCPPorts = [ 80 ];
-      config.specialisation.revoked.configuration = {
-        imports = [ (receiver revoked.nodes.studio) ];
-      };
+      imports = [ common ];
+      config = lib.mkMerge [
+        # Keep intentional public ingress on an independent listener.
+        {
+          services.nginx = {
+            enable = true;
+            virtualHosts.public.locations."/".return = "200 'public-test'";
+          };
+          networking.firewall.allowedTCPPorts = [ 80 ];
+          specialisation.revoked.configuration = receiver revoked.nodes.studio;
+        }
+        (lib.mkIf (config.specialisation != {}) (receiver plan.nodes.studio))
+      ];
     };
   };
   testScript = ''
@@ -117,6 +120,7 @@ pkgs.testers.runNixOSTest {
     worker.fail("curl -fsS --max-time 5 http://studio:${port}/")
     denied(worker, connect(group="secp384r1"))
     denied(worker, connect(cipher="TLS_AES_128_GCM_SHA256"))
+    denied(worker, connect().replace("mldsa87", "ecdsa_secp384r1_sha384"))
     allowed()
     studio.succeed("systemctl stop protected")
     denied(worker, connect())
