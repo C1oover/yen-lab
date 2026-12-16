@@ -11,7 +11,7 @@ let
   edge = plan.nodes.worker.outgoing;
   request = lib.head edge;
   port = toString request.port;
-  openssl = "${lib.getBin pkgs.openssl}/bin/openssl";
+  tunnelPort = 9443;
   group = "SecP384r1MLKEM1024";
   cipher = "TLS_AES_256_GCM_SHA384";
   tls = "-tls1_3 -sigalgs mldsa87 -verify_return_error -no-CApath -no-CAstore";
@@ -20,19 +20,31 @@ let
     users.groups.reader = {};
     users.users.reader = { isSystemUser = true; group = "reader"; };
   };
+  tunnel = pkgs.writeText "protected.conf" ''
+    foreground = yes
+    pid =
+    [search]
+    accept = ${toString tunnelPort}
+    connect = 127.0.0.1:${port}
+    cert = /run/identity/cert
+    key = /run/credentials/protected.service/key
+    verifyPeer = yes
+    requireCert = yes
+    CAfile = /run/peer.pem
+    sslVersionMin = TLSv1.3
+    sslVersionMax = TLSv1.3
+    curves = ${group}
+    ciphersuites = ${cipher}
+  '';
   # Recompute the listener and firewall from the receiver's installed plan.
   receiver = node: lib.mkIf (node.incoming == edge) {
-    networking.firewall.allowedTCPPorts = [ request.port ];
+    networking.firewall.allowedTCPPorts = [ tunnelPort ];
     systemd.services.protected = {
       description = "Synthetic authenticated service";
       serviceConfig = {
         DynamicUser = true;
         LoadCredential = [ "key:/run/identity/key" ];
-        ExecStart = lib.concatStringsSep " " [
-          "${openssl} s_server -accept ${port} -www"
-          "${tls} -groups ${group} -ciphersuites ${cipher} -num_tickets 0"
-          "-Verify 1 -CAfile /run/peer.pem -cert /run/identity/cert -key %d/key"
-        ];
+        ExecStart = "${pkgs.stunnel}/bin/stunnel ${tunnel}";
       };
     };
   };
@@ -55,6 +67,10 @@ pkgs.testers.runNixOSTest {
           services.nginx = {
             enable = true;
             virtualHosts.public.locations."/".return = "200 'public-test'";
+            virtualHosts.private = {
+              listen = [ { addr = "127.0.0.1"; inherit (request) port; } ];
+              locations."/".return = "200 'private-test'";
+            };
           };
           networking.firewall.allowedTCPPorts = [ 80 ];
           specialisation.revoked.configuration = receiver revoked.nodes.studio;
@@ -88,19 +104,19 @@ pkgs.testers.runNixOSTest {
         client.succeed("chown reader /run/identity/key")
     studio.succeed("systemctl start protected.service")
     studio.wait_for_unit("protected.service")
-    studio.wait_for_open_port(${port})
+    studio.wait_for_open_port(${toString tunnelPort})
 
     def connect(group="${group}", cipher="${cipher}"):
         return (
             "printf 'GET / HTTP/1.0\\r\\n\\r\\n' | timeout 10 runuser -u reader -- "
-            "openssl s_client -connect studio:${port} -servername studio -verify_hostname studio "
+            "openssl s_client -connect studio:${toString tunnelPort} -servername studio -verify_hostname studio "
             "${tls} -CAfile /run/peer.pem -cert /run/identity/cert -key /run/identity/key "
             f"-groups {group} -ciphersuites {cipher} -brief -ign_eof "
             ">/run/response 2>/run/handshake"
         )
 
     def allowed():
-        worker.succeed(connect(), "grep -q '^HTTP/1.0 200' /run/response",
+        worker.succeed(connect(), "grep -q 'private-test' /run/response",
                        "grep -q 'TLSv1.3' /run/handshake",
                        "grep -qi 'ML-DSA-87' /run/handshake",
                        "grep -qi '${group}' /run/handshake",
@@ -108,29 +124,38 @@ pkgs.testers.runNixOSTest {
 
     def denied(client, command):
         client.fail(command)
-        client.fail("grep -q '^HTTP/1.0 200' /run/response")
+        client.succeed("test ! -s /run/response")
 
     public = "curl -fsS --max-time 5 http://studio/ | grep -Fx public-test"
     stranger.succeed(public)
     allowed()
     worker.fail("runuser -u nobody -- test -r /run/identity/key")
-    stranger.succeed("nc -zw 3 studio ${port}")
+    stranger.succeed("nc -zw 3 studio ${toString tunnelPort}")
     denied(stranger, connect())
     stranger.succeed("grep -Ei 'alert|certificate' /run/handshake")
-    worker.fail("curl -fsS --max-time 5 http://studio:${port}/")
+    worker.fail("curl -fsS --max-time 5 http://studio:${toString tunnelPort}/")
+
+    def only_local():
+        studio.succeed("curl -fsS http://127.0.0.1:${port}/ | grep -Fx private-test")
+        worker.fail("nc -zw 1 studio ${port}")
+        stranger.fail("nc -zw 1 studio ${port}")
+
+    only_local()
     denied(worker, connect(group="secp384r1"))
     denied(worker, connect(cipher="TLS_AES_128_GCM_SHA256"))
     denied(worker, connect().replace("mldsa87", "ecdsa_secp384r1_sha384"))
     allowed()
     studio.succeed("systemctl stop protected")
     denied(worker, connect())
-    worker.fail("nc -zw 3 studio ${port}")
+    worker.fail("nc -zw 3 studio ${toString tunnelPort}")
+    only_local()
     studio.succeed("systemctl start protected")
-    studio.wait_for_open_port(${port})
+    studio.wait_for_open_port(${toString tunnelPort})
     allowed()
     studio.succeed("/run/booted-system/specialisation/revoked/bin/switch-to-configuration test")
     studio.fail("systemctl is-active protected.service")
-    worker.fail("nc -zw 3 studio ${port}")
+    worker.fail("nc -zw 3 studio ${toString tunnelPort}")
+    only_local()
     denied(worker, connect())
     stranger.succeed(public)
   '';

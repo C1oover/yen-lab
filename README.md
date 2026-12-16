@@ -3,7 +3,7 @@
 Declare state, service contracts and backup intent beside the feature that needs them. Select aspects locally with Yen. A pure Nix resolver derives ownership, placement and directed service edges. No central inventory is required.
 
 ```nix
-{ yen, ... }: {
+_: {
   yen.aspects.editor.resources.state = {
     settings = ".config/zed";
     data = ".local/share/zed";
@@ -37,7 +37,11 @@ nix develop --command bash tests/diagnostics.sh
 nix eval --json .#tests
 nix eval --json .#integration
 nix eval --json .#plan.nodes.studio
-nix flake check --show-trace -L
+nix flake check --no-update-lock-file --show-trace -L
 ```
+
+For a single target use `nix build --no-link -L .#checks.x86_64-linux.reset`. Substitute `service`, `storage` or `backup` for the other VM cases. Use `nix log .#checks.x86_64-linux.reset` for the builder log. Nix may reuse previously built tests. The `pure` and `yen` targets produce JSON reports. Run `nix develop` for jq, Git, nixfmt, deadnix and statix.
+
+Nix warns about custom outputs such as `tests` and `plan`. The standard `checks` output forces the pure results, the Yen integration assertions and the synthetic plan before building the reports.
 
 Tested with Nix 2.35.6. Core and std use vic/yen at `eeaf17e73672bb7f92147fa57696b474ec17bf3d`, with std loaded from `dir=std`. Nixpkgs uses the 082643466abd release archive. See [flake.lock](flake.lock) for hashes. Update both Yen URLs together, review the lock diff and compare the example plan before and after. The [sink](https://yen.oeiuwq.com/behavior/sinks-and-reducers/) and [guest](https://yen.oeiuwq.com/recipes/guests-and-cross-host/) contracts are confined to [the bridge](adapters/yen.nix).
