@@ -25,6 +25,8 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Storage policy](docs/storage.md) describes the bcachefs experiment and its limits.
 
+[Recovery](docs/backup.md) covers encrypted upload and independent restore on a synthetic repository.
+
 ## Development
 
 Use Nix with flakes and nix-command. The pure checks work offline without flake inputs. Development shell and builds target x86_64-linux.
