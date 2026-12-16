@@ -1,0 +1,10 @@
+# Yen framework development
+
+Work only on this standalone library, using synthetic hosts, peers, disks and credentials. No production deployment. Keep a clean Yen-only integration with no Den dependency. First verify real Nix evaluation and correct the draft. The initial prototype only ran in a simulated evaluator. Check the actual upstream Yen and std APIs together. Review and pin the revisions in flake.lock. Test the pure resolver, the adapter and the example, and add real flake checks. Document version constraints and actual results.
+
+- Keep app syntax small. Use local app, deployment and provider declarations. Generate the IR and per-node plans without hand-maintained fleet or dataset inventories.
+- Normalize once. Keep the resolver in pure Nix. Derive ownership, guest placement and failure domains from deployment. Make diagnostics consume the same plan.
+- Start with Preservation. A native persistent root or home needs no bind. Whole-home persistence retains all child metadata. Separate reset, snapshots, retention, filesystem redundancy, sync and encrypted backups. Support generic storage with per-folder bcachefs placement, copies or parity. Never imply proposed backups are recoverable until tested.
+- Treat the reviewed configuration as authoritative and runtime hosts as potentially compromised. Default deny. A trusted service request yields matching scoped rules on both ends. Preserve intentional public exposure, distinguishing direct public access from a public ingress forwarding through the protected mesh. No alternate direct TAP route for private services.
+- Separate coordinator-free discovery from crypto and authorization. Require PQ protection and authentication, favor hybrid, require AES-256 if using AES. No silent downgrade. Keep guest identities separate. Use only a protected channel between a VM and its parent. Treat per-app or group isolation and proxy-only egress as future design tests. Do not implement that isolation yet.
+- Keep documentation concise and release-oriented. Include rationale, order, defaults, syntax and checks. Never request production secrets.
