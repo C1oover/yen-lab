@@ -1,5 +1,7 @@
 # Development status
 
+Current checkpoint — 75 pure checks and real Yen selection passed for host, guest and user workloads. The instances VM test verified separate identities and persistent state on one build. Next add explicit repeated service offers and scoped requests. See [workloads](workloads.md).
+
 Verified implementation **1a4f1ba** on x86_64-linux with Nix 2.35.6. Original staged prototype preserved as c613576. It passed 31 assertions but omitted empty machines and had no build checks. The bridge now anchors selected machine scopes. Yen and std are pinned together at eeaf17e7.
 
 - **Evaluation** — all 62 pure assertions, 12 expected diagnostic messages and real Yen fixtures passed. Both built JSON reports match direct evaluation. Statix and deadnix passed.

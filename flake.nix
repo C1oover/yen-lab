@@ -14,23 +14,30 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       evaluated = yen.mkFlake { inherit inputs std; } ./example;
       resolve = import ./default.nix;
+      instances = import ./lib/instances.nix;
+      speakerPlan = count:
+        let fleet = yen.mkFlake { inherit std instances count; } [ (import ./example/_speakers.nix) ];
+        in assert fleet.yen.ok; resolve fleet.resourceFacts;
+      speakers = (speakerPlan 20).nodes;
       project = import ./adapters/preservation.nix;
       plan = assert evaluated.yen.ok; resolve evaluated.resourceFacts;
       tests = import ./tests/default.nix;
       integration =
         assert yen.rev == std.rev && yen.narHash == std.narHash;
+        assert import ./tests/instances.nix { inherit yen std resolve speakers speakerPlan; };
         import ./tests/yen.nix { inherit yen std resolve plan; };
       # Keep the forced results as inspectable evidence for these synthetic fixtures.
       check = name: passed: report:
         assert builtins.deepSeq report (passed == true);
         pkgs.writeText "yen-resources-${name}.json" (builtins.toJSON report);
     in {
-      lib = { inherit resolve; preservation = project; };
+      lib = { inherit resolve instances; preservation = project; };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;
       checks.x86_64-linux = {
         pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests)) tests;
         yen = check "yen" integration { inherit integration plan; };
+        instances = import ./tests/instances-vm.nix { inherit pkgs speakers; };
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
         service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };
         storage = import ./tests/storage.nix { inherit pkgs resolve; };
