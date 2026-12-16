@@ -23,6 +23,8 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Service verification](docs/service.md) covers the test-only mutual TLS profile and receiver revocation.
 
+[Storage policy](docs/storage.md) describes the bcachefs experiment and its limits.
+
 ## Development
 
 Use Nix with flakes and nix-command. The pure checks work offline without flake inputs. Development shell and builds target x86_64-linux.
