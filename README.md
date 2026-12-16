@@ -19,6 +19,8 @@ See the [example](example) for user selection, a placed guest, one search reques
 - `lib.resolve facts` (also `import ./default.nix`) returns schema 1 with `stage = "intent"`. Give renderers only the relevant `nodes.<name>`. Keep the overall graph in trusted evaluation. The resolver uses builtins alone.
 - `plan`, `integration` and `tests` exercise synthetic deployments. Backup proposals and requested channels carry no evidence of protection.
 
+See [reset and Preservation](docs/preservation.md) for the dry-run projection and nested VM test. Full flake checks require a KVM-capable NixOS test builder.
+
 ## Development
 
 Use Nix with flakes and nix-command. The pure checks work offline without flake inputs. Development shell and builds target x86_64-linux.

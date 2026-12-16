@@ -1,6 +1,6 @@
 # Boundaries and release checks
 
-The draft stops after collection, resolution and per-machine projection. The following are acceptance criteria for adding renderers.
+Only disposable tests exercise runtime adapters. The following gates apply before enabling production rendering.
 
 ## Trust
 

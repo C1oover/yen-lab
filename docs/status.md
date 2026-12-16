@@ -1,3 +1,3 @@
 # Development status
 
-Seed c613576 passed 31 pure assertions and the synthetic example with real Yen. It lacked check derivations and lost selected machines when resources were empty. The scope marker fixes this using the public sink API. All 39 pure assertions, six diagnostic checks, the Yen integration fixture and both flake checks passed. See the README for commands. Next exercise effective paths and reset in disposable guests.
+The 31 seed assertions and example worked on real Nix. Commit 3411cf7 adds empty-scope collection, locked inputs, negative diagnostics and integration checks. All 51 pure assertions now pass. The reset check booted two disposable machines twice and verified declared directory/file contents and modes, and different undeclared-marker outcomes. Next test protected service access and revocation. See README and docs/preservation.md for commands.
