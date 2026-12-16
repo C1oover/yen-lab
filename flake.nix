@@ -29,6 +29,7 @@
         pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests));
         yen = check "yen" integration;
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
+        service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };
       };
       devShells.x86_64-linux.default = pkgs.mkShellNoCC {
         packages = with pkgs; [ git jq nixfmt deadnix statix ];

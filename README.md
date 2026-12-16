@@ -21,6 +21,8 @@ See the [example](example) for user selection, a placed guest, one search reques
 
 See [reset and Preservation](docs/preservation.md) for the dry-run projection and nested VM test. Full flake checks require a KVM-capable NixOS test builder.
 
+[Service verification](docs/service.md) covers the test-only mutual TLS profile and receiver revocation.
+
 ## Development
 
 Use Nix with flakes and nix-command. The pure checks work offline without flake inputs. Development shell and builds target x86_64-linux.
