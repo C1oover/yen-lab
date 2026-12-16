@@ -2,6 +2,8 @@
 
 Work only on this standalone library, using synthetic hosts, peers, disks and credentials. No production deployment. Keep a clean Yen-only integration with no Den dependency. Use the existing project tree as the development user. Preserve edits and review the Git index. Run the README checks here. Track reviewed files explicitly before testing a Git flake. See docs/status.md for evidence and outstanding work.
 
+- Begin with `git status --short --branch` and the actual checkout. Use `nix develop`, then `nix-instantiate --eval --strict --json tests/default.nix`, `bash tests/diagnostics.sh` and `nix flake check --no-update-lock-file --show-trace -L`. Run boot and activation tests only in disposable guests. Verify exact output or run logs before claiming runtime success.
+- Review Yen core and std together at the same revision. Keep their API boundary in adapters/yen.nix. Compare the synthetic example plan across upgrades. Generate temporary test keys inside guests and keep credentials out of Git, logs and derivations.
 - Keep app syntax small. Use local app, deployment and provider declarations. Generate the IR and per-node plans without hand-maintained fleet or dataset inventories.
 - Normalize once. Keep the resolver in pure Nix. Derive ownership, guest placement and failure domains from deployment. Make diagnostics consume the same plan.
 - Start with Preservation. A native persistent root or home needs no bind. Whole-home persistence retains all child metadata. Separate reset, snapshots, retention, filesystem redundancy, sync and encrypted backups. Support generic storage with per-folder bcachefs placement, copies or parity. Never imply proposed backups are recoverable until tested.
