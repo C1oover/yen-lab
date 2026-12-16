@@ -6,9 +6,12 @@ let
     filter hasAttr isAttrs isList mapAttrs toJSON;
   inherit (c) each fields index label require;
   input = fields "generated facts" [ "hosts" "guests" "users" ] facts;
-  hosts = input.hosts or {};
-  guests = input.guests or {};
-  users = input.users or {};
+  scopes = name:
+    let entries = input.${name} or {};
+    in require (isAttrs entries) ("expected a set of " + name) entries;
+  hosts = scopes "hosts";
+  guests = scopes "guests";
+  users = scopes "users";
   parents = mapAttrs (g: raw:
     let x = fields g [ "on" "apps" ] raw;
     in require (label g && !(hasAttr g hosts) && label (x.on or null) &&
@@ -20,21 +23,26 @@ let
       entry = fields node [ "app" "body" "origin" ] raw;
       app = entry.app or null;
       subject = { inherit node user app; };
-      body = fields app [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ] entry.body;
+      origin = entry.origin or app;
+      body = fields (origin + " on " + node)
+        [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ] (entry.body or null);
       system = user == null;
-    in require (label app) ("invalid aspect name on " + node)
+    in require (label app && builtins.isString origin && origin != "") ("invalid aspect name or origin on " + node)
     (require ((!(body ? site) || (system && hasAttr node hosts && label body.site)) &&
         (!(body ? root) || (system && elem body.root [ "persistent" "reset" ])) &&
         (!(body ? home) || (!system && elem body.home [ "whole" "granular" "native" ])) &&
         (!(body ? runAs) || (system && label body.runAs)) &&
         isAttrs (body.state or {}) && isAttrs (body.offers or {}) && isList (body.needs or []))
        ("invalid deployment policy at " + toJSON subject)
-       (subject // { inherit subject body; origin = entry.origin or app; }));
-  machineUnits = concatLists (each (node: apps: map (unit node null) apps) machines);
+       (subject // { inherit subject body origin; }));
+  contributions = node: user: apps:
+    require (isList apps) ("expected a list of aspects on " + node)
+      (map (unit node user) apps);
+  machineUnits = concatLists (each (node: contributions node null) machines);
   userUnits = concatLists (each (node: byUser:
-    require (hasAttr node machines) ("user without a machine " + node)
+    require (hasAttr node machines && isAttrs byUser) ("invalid user scope on " + node)
       (concatLists (each (user: apps: require (label user)
-        ("invalid account on " + node) (map (unit node user) apps)) byUser))) users);
+        ("invalid account on " + node) (contributions node user apps)) byUser))) users);
   units = attrValues (index "app in scope" (u: toJSON u.subject) (machineUnits ++ userUnits));
   sites = index "site on host" (u: u.node) (filter (u: u.body ? site) units);
   siteOf = node: sites.${parents.${node} or node}.body.site or null;

@@ -9,14 +9,15 @@ let
         port = p.port or null;
     in require (contract name && positive port && port <= 65535 &&
           builtins.elem protocol [ "tcp" "udp" ])
-       ("invalid endpoint " + name)
+       ("invalid endpoint " + name + " at " + u.origin + " on " + u.node)
        { inherit name port protocol; provider = u.subject; })
     (u.body.offers or {})) units;
-  sockets = index "listener" (p: toJSON [ p.provider.node p.protocol p.port ]) exports;
-  providers = index "service" (p: p.name) exports;
+  byProvider = c.indexWith (a: b: " from " + toJSON [ a.provider b.provider ]);
+  sockets = byProvider "listener" (p: toJSON [ p.provider.node p.protocol p.port ]) exports;
+  providers = byProvider "service" (p: p.name) exports;
   connect = u: name:
     require (contract name && builtins.hasAttr name providers)
-      ("unresolved service requested by " + u.app + " " + toJSON name)
+      ("unresolved service requested by " + u.app + " on " + u.node + " " + toJSON name)
       (providers.${name} // {
         consumer = u.subject;
         channel = "authenticated-pq";

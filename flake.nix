@@ -18,16 +18,17 @@
       integration =
         assert yen.rev == std.rev && yen.narHash == std.narHash;
         import ./tests/yen.nix { inherit yen std resolve plan; };
-      check = name: result:
-        assert builtins.deepSeq result (result == true);
-        pkgs.runCommand "yen-resources-${name}" {} "touch $out";
+      # Keep the forced results as inspectable evidence for these synthetic fixtures.
+      check = name: passed: report:
+        assert builtins.deepSeq report (passed == true);
+        pkgs.writeText "yen-resources-${name}.json" (builtins.toJSON report);
     in {
       lib = { inherit resolve; preservation = project; };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;
       checks.x86_64-linux = {
-        pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests));
-        yen = check "yen" integration;
+        pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests)) tests;
+        yen = check "yen" integration { inherit integration plan; };
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
         service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };
         storage = import ./tests/storage.nix { inherit pkgs resolve; };

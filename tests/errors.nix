@@ -5,12 +5,28 @@ let
   request = { app = "client"; body.needs = [ "work/search" ]; };
   bad = message: facts: { inherit message; result = resolve facts; };
 in {
+  invalidHosts = bad "expected a set of hosts" { hosts = []; };
+  invalidList = bad "expected a list of aspects on main" { hosts.main = {}; };
+  missingBody = bad "expected a set at aspect:empty on main" {
+    hosts.main = [ { app = "empty"; origin = "aspect:empty"; } ];
+  };
+  missingMachine = bad "invalid user scope on missing" {
+    hosts.main = [];
+    users.missing.lee = [];
+  };
+  invalidOrigin = bad "invalid aspect name or origin on main" {
+    hosts.main = [ (provider // { origin = null; }) ];
+  };
+  duplicateVault = bad "duplicate vault store" {
+    hosts.a = [ { app = "storage"; body = { site = "east"; vault.id = "store"; }; } ];
+    hosts.b = [ { app = "other"; body = { site = "west"; vault.id = "store"; }; } ];
+  };
   placement = bad "invalid guest placement for guest" {
     hosts.main = [];
     guests.guest = { on = "absent"; apps = []; };
   };
   missing = bad "unresolved service requested by client" { hosts.main = [ request ]; };
-  ambiguous = bad "duplicate service work/search" { hosts = { a = [ provider ]; b = [ provider ]; }; };
+  ambiguous = bad "duplicate service work/search from" { hosts = { a = [ provider ]; b = [ provider ]; }; };
   request = bad "duplicate request" {
     hosts.main = [ provider { app = "reader"; body.needs = request.body.needs ++ request.body.needs; } ];
   };

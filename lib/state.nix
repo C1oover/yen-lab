@@ -1,6 +1,6 @@
 c: units:
 let
-  inherit (builtins) all any attrNames concatMap elem filter isInt isString
+  inherit (builtins) all attrNames concatMap elem filter isInt isString
     length stringLength substring toJSON;
   inherit (c) each fields index label positive require validPath;
   # A home or root policy is a local contribution, with a single writer.
@@ -55,8 +55,10 @@ let
   below = a: b: substring 0 (stringLength a + 1) b == a + "/";
   conflict = a: b: a.id != b.id && a.node == b.node && a.user == b.user &&
     (a.path == b.path || below a.path b.path);
-  checked = a: require (!(any (conflict a) rows))
-    ("overlapping state, specify a single owner of " + a.id) a;
+  checked = a:
+    let overlaps = filter (conflict a) rows;
+    in require (overlaps == [])
+    ("overlapping state at " + a.id + " and " + (builtins.head overlaps).id) a;
 in
   builtins.deepSeq [ homes roots ] {
     inherit rootOf wholeOn;
