@@ -2,7 +2,7 @@
 let
   inherit (pkgs) lib;
   policy = import ../adapters/bcachefs.nix;
-  nodes = (resolve {
+  deployment = resolve {
     hosts.test = [ {
       app = "work";
       body.state = {
@@ -14,7 +14,7 @@ let
         };
       };
     } ];
-  }).nodes;
+  };
   targets = { quick = "fast"; bulk = "capacity"; };
   setup = row:
     let opts = policy { inherit row targets; };
@@ -41,7 +41,7 @@ in pkgs.testers.runNixOSTest {
     mount = "mount -t bcachefs " + ":".join(devices) + " /data"
     disk.succeed(mount, "mkdir /data/copies /data/parity /data/tier")
     disk.succeed("dd if=/dev/urandom of=/data/copies/existing bs=1M count=1 conv=fsync", "sha256sum /data/copies/existing >/run/original")
-    for command in ${builtins.toJSON (map setup nodes.test.state)}:
+    for command in ${builtins.toJSON (map setup deployment.nodes.test.state)}:
         disk.succeed(command)
     for folder in ("copies", "parity", "tier"):
         disk.succeed(f"dd if=/dev/urandom of=/data/{folder}/blob bs=1M count=4 conv=fsync")

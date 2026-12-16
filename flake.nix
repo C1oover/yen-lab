@@ -1,9 +1,11 @@
 {
   description = "Yen resources — local state and service plans";
-  inputs.yen.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d";
-  inputs.yen-std.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d?dir=std";
-  inputs.nixpkgs.url = "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.zst";
-  inputs.preservation.url = "github:nix-community/preservation/00be7f7dd1a11ae0605386f2272288de7cf33abe";
+  inputs = {
+    yen.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d";
+    yen-std.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d?dir=std";
+    nixpkgs.url = "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.zst";
+    preservation.url = "github:nix-community/preservation/00be7f7dd1a11ae0605386f2272288de7cf33abe";
+  };
 
   outputs = inputs:
     let

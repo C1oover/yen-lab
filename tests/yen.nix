@@ -4,19 +4,23 @@ let
     ../adapters/yen.nix
     ({ yen, ... }: {
       imports = [ std.modules.all ];
-      yen.host.empty = {};
-      yen.host.desktop.users = [ yen.user.ada yen.user.bo ];
-      yen.guest.child.on = yen.host.desktop;
-      yen.guest.other = {
-        on = yen.host.desktop;
-        users = [ yen.user.ada ];
+      yen = {
+        host.empty = {};
+        host.desktop.users = [ yen.user.ada yen.user.bo ];
+        guest.child.on = yen.host.desktop;
+        guest.other = {
+          on = yen.host.desktop;
+          users = [ yen.user.ada ];
+        };
+        user.ada.use = [ yen.aspects.left yen.aspects.right ];
+        user.bo.use = [ yen.aspects.common ];
+        aspects = {
+          left.use = [ yen.aspects.common ];
+          right.use = [ yen.aspects.common ];
+          common.resources.state.cache = "shared-name";
+          unselected.resources.needs = [ "absent/service" ];
+        };
       };
-      yen.user.ada.use = [ yen.aspects.left yen.aspects.right ];
-      yen.user.bo.use = [ yen.aspects.common ];
-      yen.aspects.left.use = [ yen.aspects.common ];
-      yen.aspects.right.use = [ yen.aspects.common ];
-      yen.aspects.common.resources.state.cache = "shared-name";
-      yen.aspects.unselected.resources.needs = [ "absent/service" ];
     })
   ];
   nodes = assert fixture.yen.ok; (resolve fixture.resourceFacts).nodes;
