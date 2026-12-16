@@ -1,26 +1,30 @@
-# Only this boundary translates Yen scopes and provenance to planner input.
+# Keep Yen scope and element details at this boundary.
 { yen, ... }:
 let
-  app = e:
-    let a = e.aspect;
-    in {
-      app = if builtins.isString a then a else a.name or
-        (throw "resources: missing stable Yen aspect name");
-      body = e.value;
-    };
+  app = element: {
+    app = element.aspect;
+    inherit (element) origin;
+    body = element.value;
+  };
+  collect = resources: map app (builtins.filter (e: e.value != {}) resources);
   sink = emit: { reduce = yen.reduce.elements; into.out = emit; };
 in {
+  # Yen forwards only nonempty sinks. Mark each selected machine, even
+  # when all its state comes from users, or it has no resources at all.
+  yen.aspects.yen-resources-scope = {
+    at = yen.at.anyOf [ yen.kinds.host yen.kinds.guest ];
+    resources = {};
+  };
   yen.kinds.host.sinks.resources = sink ({ host, resources, ... }: {
-    resourceFacts.hosts.${host.name} = map app resources;
+    resourceFacts.hosts.${host.name} = collect resources;
   });
   yen.kinds.guest.sinks.resources = sink ({ guest, parent, resources, ... }: {
     resourceFacts.guests.${guest.name} = {
       on = parent.name;
-      apps = map app resources;
+      apps = collect resources;
     };
   });
-  yen.kinds.user.sinks.resources = sink ({ user, parent, resources, ... }:
-    if resources == [] then {} else {
-      resourceFacts.users.${parent.name}.${user.name} = map app resources;
-    });
+  yen.kinds.user.sinks.resources = sink ({ user, parent, resources, ... }: {
+    resourceFacts.users.${parent.name}.${user.name} = collect resources;
+  });
 }

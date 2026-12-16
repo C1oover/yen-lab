@@ -1,6 +1,6 @@
 # Yen framework development
 
-Work only on this standalone library, using synthetic hosts, peers, disks and credentials. No production deployment. Keep a clean Yen-only integration with no Den dependency. First verify real Nix evaluation and correct the draft. The initial prototype only ran in a simulated evaluator. Check the actual upstream Yen and std APIs together. Review and pin the revisions in flake.lock. Test the pure resolver, the adapter and the example, and add real flake checks. Document version constraints and actual results.
+Work only on this standalone library, using synthetic hosts, peers, disks and credentials. No production deployment. Keep a clean Yen-only integration with no Den dependency. Use the existing project tree as the development user. Preserve edits and review the Git index. Run the README checks here. Track reviewed files explicitly before testing a Git flake. See docs/status.md for evidence and outstanding work.
 
 - Keep app syntax small. Use local app, deployment and provider declarations. Generate the IR and per-node plans without hand-maintained fleet or dataset inventories.
 - Normalize once. Keep the resolver in pure Nix. Derive ownership, guest placement and failure domains from deployment. Make diagnostics consume the same plan.

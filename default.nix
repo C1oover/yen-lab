@@ -17,7 +17,7 @@ let
   machines = hosts // mapAttrs (_: g: g.apps) guests;
   unit = node: user: raw:
     let
-      entry = fields node [ "app" "body" ] raw;
+      entry = fields node [ "app" "body" "origin" ] raw;
       app = entry.app or null;
       subject = { inherit node user app; };
       body = fields app [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ] entry.body;
@@ -28,8 +28,8 @@ let
         (!(body ? home) || (!system && elem body.home [ "whole" "granular" "native" ])) &&
         (!(body ? runAs) || (system && label body.runAs)) &&
         isAttrs (body.state or {}) && isAttrs (body.offers or {}) && isList (body.needs or []))
-       ("invalid deployment policy at " + app)
-       (subject // { inherit subject body; }));
+       ("invalid deployment policy at " + toJSON subject)
+       (subject // { inherit subject body; origin = entry.origin or app; }));
   machineUnits = concatLists (each (node: apps: map (unit node null) apps) machines);
   userUnits = concatLists (each (node: byUser:
     require (hasAttr node machines) ("user without a machine " + node)

@@ -1,24 +1,34 @@
 {
-  description = "Yen resources • planning example only";
-  inputs.yen.url = "github:vic/yen";
-  inputs.yen-std.url = "github:vic/yen?dir=std";
+  description = "Yen resources — local state and service plans";
+  inputs.yen.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d";
+  inputs.yen-std.url = "github:vic/yen/eeaf17e73672bb7f92147fa57696b474ec17bf3d?dir=std";
+  inputs.nixpkgs.url = "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.zst";
+
   outputs = inputs:
     let
-      evaluated = inputs.yen.mkFlake { inherit inputs; std = inputs.yen-std; } ./example;
+      inherit (inputs) yen nixpkgs;
+      std = inputs.yen-std;
+      pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      evaluated = yen.mkFlake { inherit inputs std; } ./example;
       resolve = import ./default.nix;
       plan = assert evaluated.yen.ok; resolve evaluated.resourceFacts;
+      tests = import ./tests/default.nix;
+      integration =
+        assert yen.rev == std.rev && yen.narHash == std.narHash;
+        import ./tests/yen.nix { inherit yen std resolve plan; };
+      check = name: result:
+        assert builtins.deepSeq result (result == true);
+        pkgs.runCommand "yen-resources-${name}" {} "touch $out";
     in {
       lib = { inherit resolve; };
       yenModules.resources = import ./adapters/yen.nix;
-      inherit plan;
-      tests = import ./tests/default.nix;
-      integration =
-        assert plan.nodes.worker.parent == "studio";
-        assert plan.nodes.studio.guests == [ "worker" ];
-        assert builtins.length plan.nodes.studio.incoming == 1;
-        assert plan.nodes.studio.incoming == plan.nodes.worker.outgoing;
-        assert builtins.length plan.nodes.studio.backups == 2;
-        assert builtins.length plan.nodes.studio.state == 3;
-        true;
+      inherit plan tests integration;
+      checks.x86_64-linux = {
+        pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests));
+        yen = check "yen" integration;
+      };
+      devShells.x86_64-linux.default = pkgs.mkShellNoCC {
+        packages = with pkgs; [ git jq nixfmt deadnix statix ];
+      };
     };
 }

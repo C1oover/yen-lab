@@ -48,7 +48,7 @@ let
           length (attrNames redundancy) <= 1 && all positive (builtins.attrValues redundancy))
         ("invalid placement or redundancy " + id)
       {
-        inherit id node user app key path kind owner group mode class dataset
+        inherit (u) origin; inherit id node user app key path kind owner group mode class dataset
           backups performance redundancy placement;
       })));
   rows = concatMap (u: each (normalize u) (u.body.state or {})) units;
