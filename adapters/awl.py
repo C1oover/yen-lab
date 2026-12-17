@@ -38,7 +38,7 @@ for peer in [mesh, *mesh["peers"].values()]:
     addr = ipaddress.ip_address(peer["address"])
     if addr not in network or addr in (network.network_address, network.broadcast_address):
         sys.exit("Invalid AWL overlay subnet")
-if not bootstrap:
+if not bootstrap and not policy["defaultBootstrap"]:
     sys.exit("Set explicit bootstrap peers or pinned endpoints")
 
 config = dict(
@@ -47,13 +47,14 @@ config = dict(
     httpBasicAuth=dict(username="admin", password=secrets.token_urlsafe(32)),
     p2pNode=dict(peerId=identity["peerId"], identity=identity["identity"],
                  name=mesh["alias"], bootstrapPeers=bootstrap,
-                 ignoreDefaultBootstrapPeers=True, listenAddresses=policy["listen"],
+                 ignoreDefaultBootstrapPeers=not policy["defaultBootstrap"], listenAddresses=policy["listen"],
                  reconnectionIntervalSec=policy["reconnect"], autoAcceptAuthRequests=False,
                  useDedicatedConnForEachStream=False, parallelSendingStreamsCount=1),
     vpn=dict(disableVPNInterface=False, interfaceName=policy["interface"],
              ipNet=f'{mesh["address"]}/{policy["prefix"]}'),
-    socks5=dict(listenerEnabled=False, proxyingEnabled=False),
-    dns=dict(disableDNS=True), knownPeers=known, blockedPeers={},
+    socks5=dict(listenerEnabled=policy["socks5"], proxyingEnabled=policy["socks5"],
+                listenAddress="127.0.0.1:8080"),
+    dns=dict(disableDNS=not policy["dns"], listenAddress="127.0.0.66:53"), knownPeers=known, blockedPeers={},
     update=dict(trayAutoCheckEnabled=False, trayAutoCheckInterval="8h"),
 )
 with tempfile.NamedTemporaryFile(mode="w", dir="/run/awl", delete=False) as out:

@@ -4,8 +4,9 @@
 let
   inherit (pkgs) lib;
   c = import ../lib/check.nix;
-  edges = map (edge: { inherit edge; client = false; }) node.incoming ++
-          map (edge: { inherit edge; client = true; }) node.outgoing;
+  protected = builtins.filter (edge: edge.requires.channel != "mesh");
+  edges = map (edge: { inherit edge; client = false; }) (protected node.incoming) ++
+          map (edge: { inherit edge; client = true; }) (protected node.outgoing);
   endpoint = item: item // { settings = bind item; };
   entries = map endpoint edges;
   unique = c.index "tunnel unit" (e: e.settings.name) entries;
@@ -37,7 +38,7 @@ let
     in c.require (edge.protocol == "tcp" && edge.requires.channel == "authenticated-pq" &&
         c.label name && c.positive port && port <= 65535 && builtins.all path [ key cert peerCert ] &&
         (if client then c.label settings.host && c.label settings.account && settings.account != "root"
-         else builtins.all (o: o.protocol != "tcp" || o.port != port) node.offers))
+         else builtins.all (o: o.protocol != "tcp" || port < o.port || port > (o.endPort or o.port)) node.offers))
       ("unsupported tunnel or conflicting port for " + edge.name) {
       networking.firewall.allowedTCPPorts = lib.optional (!client) port;
       systemd.services.${unit} = {

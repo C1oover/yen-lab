@@ -20,5 +20,9 @@ in {
   malformedRange = rejects (pair host (peer // { mesh = peer.mesh // { udp = [ { from = 3; to = 1; } ]; }; }));
   overlappingRange = rejects (pair (host // { offers = host.offers // { "lab/db" = 8005; }; }) peer);
   globalConflict = rejects (pair (host // { mesh = host.mesh // { tcp = [ 8010 ]; }; }) peer);
+  mixedChannels = rejects { hosts = {
+    a = [ (entry { mesh.address = "10.0.0.1"; offers."lab/test" = { port = 92; perNode = true; mesh = true; }; }) ];
+    b = [ (entry { offers."lab/test" = { port = 92; perNode = true; }; }) ];
+  }; };
   noUserEnrollment = rejects ((pair host peer) // { users.edge.bob = [ (entry peer) ]; });
 }

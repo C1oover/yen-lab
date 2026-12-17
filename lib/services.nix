@@ -37,8 +37,10 @@ let
       repeated = length offers > 1;
     in require (!repeated || all (p: p.perNode or false) offers)
       ("duplicate service " + name + " from " + toJSON (map (p: p.provider) offers))
+      (require (all (p: (p.mesh or false) == ((head offers).mesh or false)) offers)
+        ("inconsistent channels for " + name)
       (require (all (p: p.protocol == (head offers).protocol) offers)
-        ("inconsistent protocols for " + name) distinct);
+        ("inconsistent protocols for " + name) distinct));
   providers = builtins.mapAttrs family (groupBy (p: p.name) exports);
 
   request = u: raw:
