@@ -29,10 +29,15 @@ let
         builtins.isString (peer.address or null) && lib.hasPrefix "tcp://" peer.address)
       ("missing Syncthing enrollment for " + name) { inherit (peer) idFile address; };
   devices = lib.genAttrs (lib.unique (builtins.concatMap (f: f.devices) folders)) device;
-  manifest = pkgs.writeText "syncthing-bindings.json" (builtins.toJSON { inherit folders devices listen home; });
-in
-assert c.validPath false home && builtins.match "/[a-zA-Z0-9._+@/-]+" home != null && user != "root" && c.label user && c.label group;
-lib.mkIf (folders != []) {
+  # Validate resolved accounts only when the service is demanded. Reading
+  # config.users while the module graph is assembled causes recursion.
+  manifest =
+    assert c.validPath false home && builtins.match "/[a-zA-Z0-9._+@/-]+" home != null;
+    assert user != "root" && c.label user && c.label group;
+    assert builtins.all (f: !(lib.hasPrefix (home + "/") (f.path + "/") ||
+      lib.hasPrefix (f.path + "/") (home + "/"))) folders;
+    pkgs.writeText "syncthing-bindings.json" (builtins.toJSON { inherit folders devices listen home; });
+in lib.mkIf (node.sync != []) {
   systemd.services.yen-sync = {
     description = "Synchronize explicitly shared directories";
     wantedBy = [ "multi-user.target" ];
