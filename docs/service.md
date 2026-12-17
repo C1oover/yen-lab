@@ -1,6 +1,6 @@
 # Service boundary
 
-An approved deployment supplies a scoped offer and a consumer request. The planner joins them by contract, rejects ambiguity and projects a workload edge at each endpoint. Placement alone grants nothing. Receiver activation is the revocation boundary. Roll out removals to receivers first. A disconnected receiver keeps its installed policy.
+An approved deployment supplies a scoped offer and a consumer request. The planner joins them by contract, rejects ambiguity and projects an application request at each endpoint. Placement alone grants nothing. Receiver activation is the revocation boundary. Roll out removals to receivers first. A disconnected receiver keeps its installed policy.
 
 Run `nix build --no-link -L .#checks.x86_64-linux.service`. The test uses the real example edge to configure an isolated parent and guest role on a test VLAN, plus an unrelated peer. It pins runtime-generated, self-signed leaf certificates through the trusted test driver. The client key belongs to a dedicated account. The synthetic nginx backend listens on loopback at the declared port. Stunnel 5.80 exposes only mutual TLS on the test VLAN. Both peers must fail to reach the original socket directly while the backend still answers locally, including during transport loss and after revocation. A separate public HTTP listener grants no private access. A receiver specialisation compiled from the removed request drops the listener and firewall rule.
 

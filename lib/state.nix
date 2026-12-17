@@ -50,7 +50,7 @@ let
       {
         inherit (u) origin; inherit id node user app key path kind owner group mode class dataset
           backups performance redundancy placement;
-      } // (builtins.intersectAttrs { workload = null; } u))));
+      })));
   rows = concatMap (u: each (normalize u) (u.body.state or {})) units;
   below = a: b: substring 0 (stringLength a + 1) b == a + "/";
   conflict = a: b: a.id != b.id && a.node == b.node && a.user == b.user &&

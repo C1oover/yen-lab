@@ -1,32 +1,30 @@
-{ yen, std, resolve, replicas, edges, expanded }:
+{ yen, std, resolve }:
 let
-  inherit (builtins) attrNames attrValues head length;
-  stateIds = map (node: (head node.state).id) (attrValues replicas);
   fixture = yen.mkFlake { inherit std; } [
     ../adapters/yen.nix
     ({ yen, ... }: {
       imports = [ std.modules.all ];
       yen = {
-        host.box = { users = [ yen.user.lee ]; workloads = [ yen.workload.screen ]; };
-        guest.child = { on = yen.host.box; workloads = [ yen.workload.screen ]; };
-        user.lee.workloads = [ yen.workload.screen ];
-        workload.screen.use = [ yen.aspects.ui ];
-        aspects.ui.resources.needs = [ "catalog/search" ];
+        host.box.users = [ yen.user.lee ];
+        guest.child = { on = yen.host.box; users = [ yen.user.lee ]; };
+        user.lee.use = [ yen.aspects.desktop ];
+        aspects = {
+          desktop.use = [ yen.aspects.editor yen.aspects.helper ];
+          editor.resources.state.data = ".local/share/sample";
+          helper.resources.needs = [ "catalog/search" ];
+          search.resources.offers."catalog/search" = 5000;
+        };
         host.catalog.use = [ yen.aspects.search ];
-        aspects.search.resources.offers."catalog/search" = 5000;
       };
     })
   ];
   nodes = assert fixture.yen.ok; (resolve fixture.resourceFacts).nodes;
+  check = node:
+    let state = builtins.head node.state; edge = builtins.head node.outgoing;
+    in state.user == "lee" && state.owner == "lee" && state.path == ".local/share/sample" &&
+      edge.consumer.user == "lee" && edge.requestedBy == "aspect:helper" &&
+      edge.offeredBy == "aspect:search" && builtins.elem edge nodes.catalog.incoming;
 in
-assert length edges == 20;
-assert builtins.all (e: e.provider.workload == "sample" &&
-  replicas.${e.provider.node}.incoming == [ e ]) edges;
-assert length stateIds == 20 && length (attrNames (builtins.groupBy (id: id) stateIds)) == 20;
-assert builtins.removeAttrs expanded [ "controller" "replica-21" ] == replicas;
-assert builtins.all (n: (head n.state).workload == "sample") (attrValues replicas);
-assert nodes.child.parent == "box" && length nodes.child.outgoing == 1;
-assert length nodes.box.outgoing == 2 && length nodes.catalog.incoming == 3;
-assert builtins.all (edge: edge.consumer.workload == "screen") nodes.catalog.incoming;
-assert builtins.any (edge: edge.consumer.user == "lee" && edge.consumer.node == "box") nodes.catalog.incoming;
+assert nodes.child.parent == "box" && nodes.box.guests == [ "child" ];
+assert check nodes.child && check nodes.box && builtins.length nodes.catalog.incoming == 2;
 true

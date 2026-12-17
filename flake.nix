@@ -14,8 +14,7 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
       evaluated = yen.mkFlake { inherit inputs std; } ./example;
       resolve = import ./default.nix;
-      instances = import ./lib/instances.nix;
-      fleet = import ./tests/fleet.nix { inherit yen std instances resolve pkgs; };
+      fleet = import ./tests/fleet.nix { inherit yen std resolve pkgs; };
       project = import ./adapters/preservation.nix;
       plan = assert evaluated.yen.ok; resolve evaluated.resourceFacts;
       tests = import ./tests/default.nix;
@@ -28,7 +27,7 @@
         assert builtins.deepSeq report (passed == true);
         pkgs.writeText "yen-resources-${name}.json" (builtins.toJSON report);
     in {
-      lib = { inherit resolve instances; preservation = project; };
+      lib = { inherit resolve; preservation = project; };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;
       checks.x86_64-linux = {

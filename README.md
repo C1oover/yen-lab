@@ -18,7 +18,7 @@ See the [example](example) for user selection, a placed guest, one search reques
 ## API
 
 - Import `yenModules.resources` alongside `std.modules.all`. The bridge collects selected host, guest and user scopes via `yen.reduce.elements`. Consume `resourceFacts` only after checking `yen.ok`. See [flake.nix](flake.nix) and [example/base.nix](example/base.nix).
-- `lib.resolve facts` (also `import ./default.nix`) returns schema 1 with `stage = "intent"`. Give renderers only the relevant `nodes.<name>`. Keep the overall graph in trusted evaluation. The resolver uses builtins alone.
+- `lib.resolve facts` (also `import ./default.nix`) returns schema 2 with `stage = "intent"`. Give renderers only the relevant `nodes.<name>`. Keep the overall graph in trusted evaluation. The resolver uses builtins alone.
 - `plan`, `integration` and `tests` exercise synthetic deployments. Backup proposals and requested channels carry no evidence of protection.
 
 See [reset and Preservation](docs/preservation.md) for the dry-run projection and nested VM test. Full flake checks require a KVM-capable NixOS test builder.
@@ -29,7 +29,7 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Recovery](docs/backup.md) covers encrypted upload and independent restore on a synthetic repository.
 
-[Workloads and instances](docs/workloads.md) covers reusable groups and repeated hosts. See the [synthetic fixture](tests/fixtures/replicas.nix).
+[Aspect composition](docs/workloads.md) covers independently enrolled machines. See the [synthetic fixture](tests/fixtures/replicas.nix).
 
 [Distributed builds](docs/builders.md) uses Yen std and Nix to build for a separate client.
 

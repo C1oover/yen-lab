@@ -13,7 +13,7 @@ let
     in require (contract name && positive port && port <= 65535 &&
           elem protocol [ "tcp" "udp" ] && isBool perNode)
        ("invalid endpoint " + name + " at " + u.origin + " on " + u.node)
-       ({ inherit name port protocol; provider = u.subject; } //
+       ({ inherit name port protocol; provider = u.subject; offeredBy = u.origin; } //
         (if perNode then { inherit perNode; } else {})))
     (u.body.offers or {})) units;
 
@@ -40,7 +40,7 @@ let
               else elem (spec.select or null) [ "local" "parent" "all" "any" ];
     in require (contract name && (simple || valid))
       ("invalid service request at " + toJSON u.subject)
-      { inherit name spec; consumer = u.subject; };
+      { inherit name spec; consumer = u.subject; requestedBy = u.origin; };
 
   # Rendezvous hashing picks one stable recipient at evaluation time.
   # A newly added provider can only move requests to itself.
@@ -63,8 +63,8 @@ let
         else filter (p: p.provider.node == target) candidates;
       edge = p: p // {
         inherit consumer;
-        channel = "authenticated-pq";
-        enforcement = "workload";
+        inherit (r) requestedBy;
+        requires = { channel = "authenticated-pq"; scope = "application"; };
       } // (if mode == "unique" then {} else { selection = mode; });
     in require (candidates != [] && selected != [])
       ("unresolved service requested by " + consumer.app + " on " + consumer.node + " " + toJSON spec)

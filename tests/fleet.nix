@@ -1,28 +1,26 @@
-{ yen, std, instances, resolve, pkgs }:
+{ yen, std, resolve, pkgs }:
 let
-  fixture = count:
-    let
-      f = yen.mkFlake { inherit std instances count; } [
-        ./fixtures/replicas.nix
-        ./fixtures/nodes.nix
-      ];
+  fixture = members:
+    let f = yen.mkFlake { inherit std; } ([
+      ./fixtures/replicas.nix
+      ./fixtures/nodes.nix
+    ] ++ members);
     in assert f.yen.ok; {
       inherit (f) testNodes;
       inherit (resolve f.resourceFacts) nodes;
     };
-  fleet = fixture 20;
-  replicas = builtins.removeAttrs fleet.nodes [ "controller" ];
+  both = fixture [ ./fixtures/east.nix ./fixtures/west.nix ];
   test = name: import ./instances-vm.nix {
-    inherit pkgs replicas;
-    modules = fleet.testNodes.${name}.imports;
+    inherit pkgs;
+    replicas = both.nodes;
+    modules = both.testNodes.${name}.imports;
   };
-  first = test "replica-1";
+  east = test "east";
 in {
-  integration = import ./instances.nix {
-    inherit yen std resolve replicas;
-    edges = fleet.nodes.controller.outgoing;
-    expanded = (fixture 21).nodes;
-  };
-  # Selecting either instance must give the same entire boot test derivation.
-  instances = assert first.drvPath == (test "replica-20").drvPath; first;
+  integration =
+    assert (fixture [ ./fixtures/east.nix ]).nodes == { inherit (both.nodes) east; };
+    assert (builtins.head both.nodes.east.state).id != (builtins.head both.nodes.west.state).id;
+    assert builtins.length both.nodes.east.offers == 1;
+    import ./instances.nix { inherit yen std resolve; };
+  instances = assert east.drvPath == (test "west").drvPath; east;
 }

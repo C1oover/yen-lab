@@ -1,12 +1,12 @@
 # Boot one immutable system twice with separate blank VM state directories.
 { pkgs, replicas, modules }:
 let
-  names = [ "replica-1" "replica-2" ];
+  names = [ "east" "west" ];
   localState = name: builtins.head replicas.${name}.state;
   inherit (localState (builtins.head names)) path;
 in
 assert builtins.all (name: (localState name).path == path &&
-  (localState name).workload == "sample") names;
+  (localState name).app == "probe") names;
 assert path == "/var/lib/probe";
 pkgs.testers.runNixOSTest {
   name = "yen-instances";

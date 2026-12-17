@@ -10,6 +10,7 @@ let
     in require (label (x.id or null) && label site) ("missing vault ID or site at " + u.app)
        {
          inherit (x) id;
+         offeredBy = u.origin;
          inherit site;
          uploader = if external then u.node else null;
          receiver = if external then null else u.subject;
@@ -31,6 +32,7 @@ let
        (map (v: {
          source = row.node;
          stateId = row.id;
+         requestedBy = row.origin;
          destination = v;
          protection = "source-encrypted";
          status = "planned";

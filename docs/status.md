@@ -1,5 +1,7 @@
 # Development status
 
+Current work is tracked in [the queue](todo.md). Schema 2 retires the custom workload and count APIs. The earlier baseline below is historical.
+
 Implementation **ce79a43**, x86_64-linux, Nix 2.35.6. Original prototype preserved at c613576. Yen core and std are pinned together at eeaf17e7. Keep this a framework. Consumers supply systems and deployment policy. The flake exposes no system configurations.
 
 ## Verified

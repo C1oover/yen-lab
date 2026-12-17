@@ -1,12 +1,15 @@
 let
   resolve = import ../default.nix;
-  instances = import ../lib/instances.nix;
+  # Synthetic scale fixture only. Enrolled machines have independent names.
+  sample = prefix: count: builtins.listToAttrs (builtins.genList (n: {
+    name = prefix + "-" + toString (n + 1);
+    value = [];
+  }) count);
   inherit (builtins) all attrValues concatMap elem length;
   service = "example/status";
   probe = { app = "probe"; body.offers.${service} = { port = 5000; perNode = true; }; };
   request = spec: { app = "controller"; body.needs = [ ({ inherit service; } // spec) ]; };
-  peers = instances { prefix = "replica"; count = 3; } { apps = [ probe ]; };
-  hosts = builtins.mapAttrs (_: instance: instance.apps) peers;
+  hosts = builtins.mapAttrs (_: _: [ probe ]) (sample "replica" 3);
   fleet = spec: (resolve { hosts = hosts // { hub = [ (request spec) ]; }; }).nodes;
   targets = node: map (e: e.provider.node) node.outgoing;
   everyone = { select = "all"; };
@@ -18,7 +21,7 @@ let
     inherit hosts;
     guests.remote = { on = parent; apps = [ (request { select = "parent"; }) ]; };
   }).nodes;
-  consumers = instances { prefix = "client"; count = 20; } {};
+  consumers = sample "client" 20;
   clients = spec: builtins.mapAttrs (_: _: [ (request spec) ]) consumers;
   mesh = (resolve { hosts = hosts // clients everyone; }).nodes;
   pool = servers: (resolve { hosts = servers // clients { select = "any"; }; }).nodes;

@@ -51,7 +51,7 @@ let
 in
 assert builtins.length edge == 1 && request.consumer.app == "reader" && request.consumer.node == "worker";
 assert request.provider.node == plan.nodes.worker.parent && request.provider.node == "studio";
-assert request.protocol == "tcp" && request.enforcement == "workload";
+assert request.protocol == "tcp" && request.requires.scope == "application";
 assert plan.nodes.studio.incoming == edge && revoked.nodes.studio.incoming == [];
 assert revoked.nodes.worker.outgoing == [];
 pkgs.testers.runNixOSTest {
