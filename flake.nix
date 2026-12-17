@@ -31,7 +31,10 @@
         inherit resolve;
         preservation = project;
         bcachefs = import ./adapters/bcachefs-module.nix;
-        experimental.syncthing = import ./adapters/syncthing.nix;
+        experimental = {
+          syncthing = import ./adapters/syncthing.nix;
+          tls = import ./adapters/tls.nix;
+        };
       };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;

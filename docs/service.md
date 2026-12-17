@@ -7,3 +7,9 @@ Run `nix build --no-link -L .#checks.x86_64-linux.service`. The test uses the re
 The pinned OpenSSL 3.5.9 supports SecP384r1MLKEM1024, ML-DSA-87 and TLS_AES_256_GCM_SHA384 directly. This small service fixture avoids requiring an IPsec topology or discovery service. The test checks the negotiated profile, denies a different certificate and plaintext, rejects weaker exchange, signature and cipher choices, and exercises shutdown, reconnect and receiver activation.
 
 This is a test-only TLS endpoint. Authentication uses PQ signatures alone. The fixture does not establish composite authentication, key rotation, rekey, arbitrary app confinement, real nested guest hosting or mesh routing. No production transport is exported. Evaluate strongSwan separately if network-layer routing is required. Public proxy ingress would require an explicit protected backend request.
+
+## Experimental adapter
+
+Use `config = resources.lib.experimental.tls { inherit pkgs node; bind = ...; };` in a NixOS module. See [the executable fixture](../tests/service.nix). The function `bind { edge, client }` supplies a unique local name, dedicated tunnel port and absolute runtime paths `cert`, `key`, `peerCert`. The client also supplies a server host and a dedicated account. Provision a separate verified leaf pin per peer and scope. No private material enters evaluation. Only a selected incoming edge opens a TCP port. Keep the actual backend bound to loopback. Review the host firewall and local reachability separately.
+
+The client connects through `/run/yen-tls-<name>/socket`. Any process using that account can use the socket. Services receive keys through systemd credentials. Restart after rotating credentials. Removing a request and building the receiver is insufficient until the updated configuration is activated. Confirm the listener and credentials are retired and test access using the old client. Keep these experimental tunnels on isolated networks.

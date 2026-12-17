@@ -20,33 +20,16 @@ let
     users.groups.reader = {};
     users.users.reader = { isSystemUser = true; group = "reader"; };
   };
-  tunnel = pkgs.writeText "protected.conf" ''
-    foreground = yes
-    pid =
-    [search]
-    accept = ${toString tunnelPort}
-    connect = 127.0.0.1:${port}
-    cert = /run/identity/cert
-    key = /run/credentials/protected.service/key
-    verifyPeer = yes
-    requireCert = yes
-    CAfile = /run/peer.pem
-    sslVersionMin = TLSv1.3
-    sslVersionMax = TLSv1.3
-    curves = ${group}
-    ciphersuites = ${cipher}
-  '';
-  # Recompute the listener and firewall from the receiver's installed plan.
-  receiver = node: lib.mkIf (node.incoming == edge) {
-    networking.firewall.allowedTCPPorts = [ tunnelPort ];
-    systemd.services.protected = {
-      description = "Synthetic authenticated service";
-      serviceConfig = {
-        DynamicUser = true;
-        LoadCredential = [ "key:/run/identity/key" ];
-        ExecStart = "${pkgs.stunnel}/bin/stunnel ${tunnel}";
-      };
-    };
+  transport = node: import ../adapters/tls.nix {
+    inherit pkgs node;
+    autostart = false;
+    bind = { edge, client }: {
+      name = "protected";
+      port = tunnelPort;
+      key = "/run/identity/key";
+      cert = "/run/identity/cert";
+      peerCert = "/run/peer.pem";
+    } // lib.optionalAttrs client { host = edge.provider.node; account = "reader"; };
   };
 in
 assert builtins.length edge == 1 && request.consumer.app == "reader" && request.consumer.node == "worker";
@@ -57,7 +40,7 @@ assert revoked.nodes.worker.outgoing == [];
 pkgs.testers.runNixOSTest {
   name = "yen-service";
   nodes = {
-    worker = common;
+    worker = lib.mkMerge [ common (transport plan.nodes.worker) ];
     stranger = common;
     studio = { config, ... }: {
       imports = [ common ];
@@ -73,9 +56,9 @@ pkgs.testers.runNixOSTest {
             };
           };
           networking.firewall.allowedTCPPorts = [ 80 ];
-          specialisation.revoked.configuration = receiver revoked.nodes.studio;
+          specialisation.revoked.configuration = transport revoked.nodes.studio;
         }
-        (lib.mkIf (config.specialisation != {}) (receiver plan.nodes.studio))
+        (lib.mkIf (config.specialisation != {}) (transport plan.nodes.studio))
       ];
     };
   };
@@ -102,9 +85,15 @@ pkgs.testers.runNixOSTest {
     for client in (worker, stranger):
         trust(client, studio)
         client.succeed("chown reader /run/identity/key")
-    studio.succeed("systemctl start protected.service")
-    studio.wait_for_unit("protected.service")
+    studio.succeed("systemctl start yen-tls-protected.service")
+    studio.wait_for_unit("yen-tls-protected.service")
     studio.wait_for_open_port(${toString tunnelPort})
+
+    socket = "/run/yen-tls-protected/socket"
+    worker.succeed("systemctl start yen-tls-protected")
+    local = f"curl -fsS --max-time 5 --unix-socket {socket} http://localhost/"
+    worker.wait_until_succeeds("runuser -u reader -- " + local + " | grep -Fx private-test")
+    worker.fail("runuser -u nobody -- " + local)
 
     def connect(group="${group}", cipher="${cipher}"):
         return (
@@ -145,15 +134,16 @@ pkgs.testers.runNixOSTest {
     denied(worker, connect(cipher="TLS_AES_128_GCM_SHA256"))
     denied(worker, connect().replace("mldsa87", "ecdsa_secp384r1_sha384"))
     allowed()
-    studio.succeed("systemctl stop protected")
+    studio.succeed("systemctl stop yen-tls-protected")
     denied(worker, connect())
     worker.fail("nc -zw 3 studio ${toString tunnelPort}")
     only_local()
-    studio.succeed("systemctl start protected")
+    studio.succeed("systemctl start yen-tls-protected")
     studio.wait_for_open_port(${toString tunnelPort})
     allowed()
     studio.succeed("/run/booted-system/specialisation/revoked/bin/switch-to-configuration test")
-    studio.fail("systemctl is-active protected.service")
+    studio.fail("systemctl is-active yen-tls-protected.service")
+    worker.fail("runuser -u reader -- " + local)
     worker.fail("nc -zw 3 studio ${toString tunnelPort}")
     only_local()
     denied(worker, connect())
