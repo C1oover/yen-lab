@@ -19,7 +19,17 @@
         };
       };
       strata.resources.offers."inference/strata" = { port = 5000; mesh = true; };
-      embeddings.resources.offers."inference/embeddings" = { port = 8081; mesh = true; };
+      embeddings = let port = 8081; model = "/persist/models/WeMM-Embedding-2B-Q4_K_M.gguf"; in {
+        resources.offers."inference/embeddings" = { inherit port; mesh = true; };
+        nixos = {
+          services.llama-cpp = {
+            enable = true;
+            openFirewall = false;
+            settings = { inherit model port; host = "0.0.0.0"; embedding = true; };
+          };
+          systemd.services.llama-cpp.unitConfig.ConditionPathExists = model;
+        };
+      };
       controls.resources.needs = [
         { service = "pi/ssh"; node = "pi"; mesh = true; }
         { service = "games/foundry"; node = "foundryvtt"; mesh = true; }

@@ -42,6 +42,57 @@
         "type": "github"
       }
     },
+    "engine": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795452663,
+        "narHash": "sha256-4W/gda8/QLDa2Xcr6Z9RfBVlIVCR7KMGRbcNaqTMu0M=",
+        "owner": "Nymphlet",
+        "repo": "Strata",
+        "rev": "f67e91332eb84cd21720c3e1cc38ef252864c3b7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Nymphlet",
+        "repo": "Strata",
+        "rev": "f67e91332eb84cd21720c3e1cc38ef252864c3b7",
+        "type": "github"
+      }
+    },
+    "foundry": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794172055,
+        "narHash": "sha256-B3jjBr6nPjyiiQpVjQN0opU9XH8HMEG39obNFlsuFG0=",
+        "owner": "reckenrode",
+        "repo": "nix-foundryvtt",
+        "rev": "f20f57bb17e9b98e54cffa1f63f1dacc018d5eda",
+        "type": "github"
+      },
+      "original": {
+        "owner": "reckenrode",
+        "repo": "nix-foundryvtt",
+        "rev": "f20f57bb17e9b98e54cffa1f63f1dacc018d5eda",
+        "type": "github"
+      }
+    },
+    "llama": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789891691,
+        "narHash": "sha256-SRGoXa+4ACBCB3eaG9XFYhMN1i0FyPEy9Rrer+dFGYI=",
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "3cf03257f219afbe7334045ff7c6a06ac68c627d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ggml-org",
+        "repo": "llama.cpp",
+        "rev": "3cf03257f219afbe7334045ff7c6a06ac68c627d",
+        "type": "github"
+      }
+    },
     "micro": {
       "flake": false,
       "locked": {
@@ -112,16 +163,16 @@
         "yen-std": "yen-std"
       },
       "locked": {
-        "lastModified": 1797476166,
-        "narHash": "sha256-QKsvBZD1heg6ttc/lc0zjxlB10coQbGHsiK1tbKoXvw=",
+        "lastModified": 1797500357,
+        "narHash": "sha256-qcQTzpQy85fCJ21aGpF1Dv4OzigP3V1WbgPaHJ1e+/g=",
         "ref": "refs/heads/main",
-        "rev": "3a0280ac4fcba835af5c56e8db2fd878e28c79af",
-        "revCount": 24,
+        "rev": "750edb743f841d3bd41d35ebb75f86a144020452",
+        "revCount": 27,
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       },
       "original": {
-        "rev": "3a0280ac4fcba835af5c56e8db2fd878e28c79af",
+        "rev": "750edb743f841d3bd41d35ebb75f86a144020452",
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       }
@@ -130,6 +181,9 @@
       "inputs": {
         "age": "age",
         "awl": "awl",
+        "engine": "engine",
+        "foundry": "foundry",
+        "llama": "llama",
         "micro": "micro",
         "nixpkgs": [
           "resources",
@@ -141,6 +195,7 @@
         ],
         "rekey": "rekey",
         "resources": "resources",
+        "strata": "strata",
         "yen": [
           "resources",
           "yen"
@@ -149,6 +204,23 @@
           "resources",
           "yen-std"
         ]
+      }
+    },
+    "strata": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795444390,
+        "narHash": "sha256-kH8Pu/4YZfqA+hQIoKy1vu2YivhXU7XCYvc6XoYb0XU=",
+        "owner": "Nymphlet",
+        "repo": "strata-nix",
+        "rev": "68df9044722034c6b1d9810b0b717badbe2b9b48",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Nymphlet",
+        "repo": "strata-nix",
+        "rev": "68df9044722034c6b1d9810b0b717badbe2b9b48",
+        "type": "github"
       }
     },
     "yen": {

@@ -20,7 +20,10 @@ let
   endpoints = { artemis = "/ip4/192.168.1.1/tcp/4100"; athena = "/ip4/192.168.1.2/tcp/4100"; pi = "/ip4/192.168.1.3/tcp/4100"; };
   machine = name: node: { lib, config, ... }: {
     imports = [ (import ./mesh.nix {
-      inherit inputs name endpoints;
+      inherit inputs name;
+      endpoints = removeAttrs endpoints [ name ];
+      dns = name == "pi";
+      socks5 = name == "pi";
       root = "/run/enroll";
       node = if name == "athena" && config.specialisation == {} then revoked.nodes.athena else node;
     }) ];
@@ -34,7 +37,11 @@ let
       '';
       services.awl.wantedBy = lib.mkForce [];
     };
-    environment.systemPackages = [ pkgs.jq pkgs.socat pkgs.curl pkgs.age ];
+    services.resolved.enable = name == "pi";
+    # Simulate applications that open their own ports globally. A separate
+    # public listener on the same underlay proves the network is reachable.
+    networking.firewall.allowedTCPPorts = lib.optionals (name == "athena") [ 22 5000 8081 9999 ];
+    environment.systemPackages = [ pkgs.jq pkgs.socat pkgs.curl pkgs.age pkgs.dig pkgs.netcat-openbsd ];
     virtualisation.memorySize = 1024;
   };
 in pkgs.testers.runNixOSTest {
@@ -60,25 +67,43 @@ in pkgs.testers.runNixOSTest {
         vm.wait_until_succeeds("ip link show awl0", timeout=35)
         vm.succeed("test $(stat -c %a /run/awl/config_awl.json) = 600")
         vm.fail("runuser -u nobody -- test -r /run/awl/config_awl.json")
-    for port in [22, 5000, 8081]:
+    pi.wait_until_succeeds("nc -zw1 127.0.0.1 8080", timeout=15)
+    pi.fail("runuser -u nobody -- nc -zw1 127.0.0.1 8080")
+    pi.fail("runuser -u nobody -- nc -zw1 127.0.0.1 8639")
+    pi.wait_until_succeeds("dig @127.0.0.66 +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
+    pi.wait_until_succeeds("dig +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
+    pi.fail("journalctl -u awl -b --no-pager | grep -F 'abort setting os dns'")
+    for port in [22, 5000, 8081, 9999]:
         athena.succeed(f"systemd-run --unit=port{port} socat TCP4-LISTEN:{port},reuseaddr,fork EXEC:/run/current-system/sw/bin/cat")
     athena.succeed("systemd-run --unit=udp socat UDP4-RECVFROM:5701,fork EXEC:/run/current-system/sw/bin/cat")
     def probe(port, target="athena.awl", proto="TCP4"):
         return f"echo ok | timeout 3 socat -T1 - {proto}:{target}:{port} | grep -qx ok"
     for vm in [pi, artemis]:
         vm.wait_until_succeeds(probe(22), timeout=55)
+    pi.succeed(probe(9999, "192.168.1.2"))
+    pi.fail(probe(9999))
+    pi.fail(probe(22, "192.168.1.2"))
     for port in [5000, 8081]:
         pi.wait_until_succeeds(probe(port), timeout=15)
         artemis.fail(probe(port))
         pi.fail(probe(port, "192.168.1.2"))
     pi.succeed(probe(5701, proto="UDP4"))
     artemis.fail(probe(5701, proto="UDP4"))
-    pi.succeed("systemctl restart awl")
+    with subtest("Replace the age recipient without changing the enrolled AWL identity"):
+        pi.succeed("systemctl stop awl")
+        pi.succeed("cd /run/enroll && umask 077 && age-keygen -o next 2>/dev/null && age-keygen -y next > next.pub && age -R next.pub -o next.age /run/agenix/awl")
+        pi.fail("cd /run/enroll && age -d -i recipient next.age >/dev/null 2>&1")
+        pi.succeed("cd /run/enroll && mv next recipient && mv next.pub recipient.pub && mv next.age identity.age")
+        pi.succeed("systemctl restart agenix-install-secrets agenix-chown")
+        pi.succeed("jq -er .peerId /run/agenix/awl | cmp - /run/enroll/pins/pi")
+        pi.succeed("systemctl start awl")
     pi.wait_until_succeeds(probe(5000), timeout=40)
     athena.succeed("/run/booted-system/specialisation/revoked/bin/switch-to-configuration test")
     athena.succeed("test -e /etc/revoked; systemctl start awl")
     pi.wait_until_succeeds(probe(22), timeout=40)
+    athena.succeed(probe(5000, "127.0.0.1"))
     pi.fail(probe(5000))
+    pi.fail(probe(5701, proto="UDP4"))
     pi.succeed(probe(22))
     pi.succeed("systemctl stop awl; cp /run/enroll/pins/pi /run/enroll/pins/athena")
     pi.fail("systemctl start awl")
