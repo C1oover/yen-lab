@@ -1,6 +1,6 @@
 # Declaration reference
 
-One `resources` contribution per named aspect and deployment scope. A subject is the machine, optional account and aspect. A local state ID adds the state key. A path change keeps the ID. Renaming a subject or moving a workload may change it and needs migration review.
+One `resources` contribution per named aspect and deployment scope. A subject is the machine, optional account and aspect. A local state ID adds the state key. A path change keeps the ID. Renaming a subject or moving an application may change it and needs migration review.
 
 ## State
 
@@ -16,7 +16,7 @@ An entry requests survival across resets. Omission makes no assertion about eras
 | `kind` | `"directory"` by default. `"file"` is available. |
 | `owner` | Placed user, otherwise the aspect's `resources.runAs`, otherwise root for system state. |
 | `group`, `mode` | Null group defers to the actual owner's primary group. Directories use `0700` and files `0600` unless overridden. |
-| `class` | `"private"` permits only explicitly requested encrypted backups. `"local"` forbids export. Neither grants remote read access. |
+| `class` | `"private"` permits explicit encrypted backups or explicitly authorized plaintext sync. `"local"` forbids export. Classification alone grants no remote read access. |
 | `dataset` | Optional logical name like `"writer/papers"`. It confers no sharing rights. |
 | `sync` | Optional `ro` or `rw` for private directories with a dataset. Omission grants nothing. |
 | `backups` | Number of additional independent off-site ciphertext targets. Defaults to zero. |

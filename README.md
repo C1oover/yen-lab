@@ -17,7 +17,7 @@ See the [example](example) for user selection, a placed guest, one search reques
 
 ## API
 
-- Import `yenModules.resources` alongside `std.modules.all`. The bridge collects selected host, guest and user scopes via `yen.reduce.elements`. Consume `resourceFacts` only after checking `yen.ok`. See [flake.nix](flake.nix) and [example/base.nix](example/base.nix).
+- Import `yenModules.resources` alongside `std.modules.all`. The bridge collects selected host, guest, user and manually enrolled external scopes via `yen.reduce.elements`. Consume `resourceFacts` only after checking `yen.ok`. See [flake.nix](flake.nix) and [example/base.nix](example/base.nix).
 - `lib.resolve facts` (also `import ./default.nix`) returns schema 2 with `stage = "intent"`. Give renderers only the relevant `nodes.<name>`. Keep the overall graph in trusted evaluation. The resolver uses builtins alone.
 - `plan`, `integration` and `tests` exercise synthetic deployments. Backup proposals and requested channels carry no evidence of protection.
 
@@ -25,13 +25,17 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Service verification](docs/service.md) covers the test-only mutual TLS profile and receiver revocation.
 
-[Storage policy](docs/storage.md) describes the bcachefs experiment and its limits.
+[Storage policy](docs/storage.md) covers the host-selected bcachefs module and read-only snapshots.
+
+[Sharing](docs/sync.md) covers manual peers and the experimental Syncthing backend.
 
 [Recovery](docs/backup.md) covers encrypted upload and independent restore on a synthetic repository.
 
 [Aspect composition](docs/workloads.md) covers independently enrolled machines. See the [synthetic fixture](tests/fixtures/replicas.nix).
 
 [Distributed builds](docs/builders.md) uses Yen std and Nix to build for a separate client.
+
+Use the [status](docs/status.md) and [work queue](docs/todo.md) to review evidence and release blockers. Experimental transport and backup adapters are for synthetic deployments only.
 
 ## Development
 
@@ -46,7 +50,7 @@ nix eval --json .#plan.nodes.studio
 nix flake check --no-update-lock-file --show-trace -L
 ```
 
-For a single target use `nix build --no-link -L .#checks.x86_64-linux.reset`. Substitute `service`, `storage`, `backup`, `instances` or `builders` for the other VM cases. Use `nix log .#checks.x86_64-linux.reset` for the builder log. Nix may reuse previously built tests. The `pure` and `yen` targets produce JSON reports. Run `nix develop` for jq, Git, nixfmt, deadnix and statix.
+For a single target use `nix build --no-link -L .#checks.x86_64-linux.reset`. Substitute `sync`, `service`, `storage`, `backup`, `instances` or `builders` for the other VM cases. Use `nix log .#checks.x86_64-linux.reset` for the builder log. Nix may reuse previously built tests. The `pure` and `yen` targets produce JSON reports. Run `nix develop` for jq, Git, nixfmt, deadnix and statix.
 
 Nix warns about custom outputs such as `tests` and `plan`. The standard `checks` output forces the pure results, the Yen integration assertions and the synthetic plan before building the reports.
 
