@@ -81,6 +81,7 @@ in {
         chain output {
           type filter hook output priority -10; policy accept;
           ip daddr 127.0.0.1 tcp dport 8639 meta skuid != 0 reject
+          ${lib.optionalString socks5 "ip daddr 127.0.0.1 tcp dport 8080 meta skuid != 0 reject"}
         }
       '';
     };
