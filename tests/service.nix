@@ -77,6 +77,26 @@ pkgs.testers.runNixOSTest {
             "chmod 644 /run/identity/cert",
         )
 
+    with subtest("TLS 1.3 and the same AES cipher can negotiate either group"):
+        studio.succeed(
+            "systemd-run --unit=control openssl s_server -accept 127.0.0.1:9444 -www "
+            "-cert /run/identity/cert -key /run/identity/key -tls1_3 "
+            "-groups secp384r1:${group} -ciphersuites ${cipher}"
+        )
+        studio.wait_for_open_port(9444)
+        for group in ("secp384r1", "${group}"):
+            studio.succeed(
+                "printf 'GET / HTTP/1.0\\r\\n\\r\\n' | timeout 10 openssl s_client "
+                "-connect 127.0.0.1:9444 -verify_hostname studio -CAfile /run/identity/cert "
+                f"${tls} -brief -ign_eof -groups {group} -ciphersuites ${cipher} "
+                ">/run/control-response 2>/run/control-handshake",
+                "grep -q '200 ok' /run/control-response",
+                "grep -q TLSv1.3 /run/control-handshake",
+                "grep -q ${cipher} /run/control-handshake",
+                f"grep -i {group} /run/control-handshake",
+            )
+        studio.succeed("systemctl stop control")
+
     def trust(destination, peer):
         cert = peer.succeed("cat /run/identity/cert")
         destination.succeed(f"printf %s {shlex.quote(cert)} > /run/peer.pem")
