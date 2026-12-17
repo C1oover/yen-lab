@@ -40,6 +40,9 @@ assert lib.sort builtins.lessThan systems.athena.config.services.restic.backups.
 assert nodes.athena.guests == [ "cfingress" "foundryvtt" "home-assistant" "pi" ];
 assert nodes.artemis ? mesh && !(nodes ? nixarr);
 assert nodes.athena.mesh.tcp == [] && matches "athena" "tcp" "artemis" == [ 22 22000 ];
+assert nodes.artemis.mesh.tcp == [] && matches "artemis" "tcp" "athena" == [ 22 ];
+assert matches "pi" "tcp" "artemis" == [ 22 ];
+assert matches "home-assistant" "tcp" "artemis" == [ 22 ];
 assert matches "athena" "tcp" "android" == [ 2283 ];
 assert matches "home-assistant" "tcp" "android" == [ 8123 ];
 assert builtins.length fleet.plan.external.android.outgoing == 2;

@@ -5,11 +5,15 @@ let
   # The fourth Linux guest stands in for a manually enrolled phone. Only
   # project those requests for which this fixture contains the real provider.
   only = names: builtins.filter (a: builtins.elem a.app names);
+  # The appliance has its own test. Project only the guest present on this VLAN.
+  admins = name: map (a: if a.app != "administrator" then a else a // {
+    body = a.body // { needs = builtins.filter (n: n.node == "pi") a.body.needs; };
+  }) (only [ "administrator" "manageAthena" "manageArtemis" ] facts.hosts.${name});
   hosts = {
-    athena = only [ "desktop" "workstation" "strata" "embeddings" "photos" ] facts.hosts.athena ++ [
+    athena = admins "athena" ++ only [ "desktop" "workstation" "strata" "embeddings" "photos" ] facts.hosts.athena ++ [
       { app = "fixture"; body.offers."test/udp" = { port = 5700; endPort = 5702; protocol = "udp"; mesh = true; }; }
     ];
-    artemis = only [ "administrator" ] facts.hosts.artemis;
+    artemis = admins "artemis" ++ only [ "tablet" ] facts.hosts.artemis;
     phone = only [ "androidPeer" "photoClient" ] facts.external.android;
   };
   project = apps: inputs.resources.lib.resolve {
@@ -27,10 +31,10 @@ let
     inherit (resources.lib.preservation { inherit node; users = config.users.users; }) rows;
     vault = import ./home/vault.nix { inherit pkgs; };
   in {
-    imports = [ (import ./sync.nix { inherit resources node rows; }) ];
+    imports = [ ./admin-ssh.nix (import ./sync.nix { inherit resources node rows; }) ];
     users = {
       users = {
-        cloover = { isSystemUser = true; group = "users"; home = "/home/cloover"; };
+        cloover = { isSystemUser = true; group = "users"; shell = pkgs.bashInteractive; home = "/home/cloover"; };
         # The resolved host checks ownership of the photo service directories too.
         immich = { isSystemUser = true; group = "immich"; };
         postgres = { isSystemUser = true; group = "postgres"; };
@@ -84,6 +88,7 @@ in pkgs.testers.runNixOSTest {
   name = "yen-mesh";
   nodes = lib.mapAttrs machine plan.nodes;
   testScript = ''
+    import shlex
     start_all()
     peers = {"athena": athena, "artemis": artemis, "pi": pi, "phone": phone}
     for name, vm in peers.items():
@@ -109,16 +114,36 @@ in pkgs.testers.runNixOSTest {
     pi.wait_until_succeeds("dig @127.0.0.66 +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
     pi.wait_until_succeeds("dig +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
     pi.fail("journalctl -u awl -b --no-pager | grep -F 'abort setting os dns'")
-    for port in [22, 2283, 5000, 8081, 9999]:
+    for port in [2283, 5000, 8081, 9999]:
         athena.succeed(f"systemd-run --unit=port{port} socat TCP4-LISTEN:{port},reuseaddr,fork EXEC:/run/current-system/sw/bin/cat")
     athena.succeed("systemd-run --unit=udp socat UDP4-RECVFROM:5701,fork EXEC:/run/current-system/sw/bin/cat")
     def probe(port, target="athena.awl", proto="TCP4"):
         return f"echo ok | timeout 3 socat -T1 - {proto}:{target}:{port} | grep -qx ok"
-    artemis.wait_until_succeeds(probe(22), timeout=55)
+    def login(target):
+        return ("ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "
+                "-o UserKnownHostsFile=/run/host-pins -o ConnectTimeout=4 "
+                "-o KexAlgorithms=mlkem768x25519-sha256 -i /run/operator "
+                f"cloover@{target}.awl 'test $(id -un) = cloover && hostname' | grep -Fx {target}")
+
+    with subtest("Independent admin credentials over AWL with pinned host keys"):
+        for vm in (athena, artemis):
+            vm.wait_for_unit("sshd.service")
+            vm.succeed("ssh-keygen -q -t ed25519 -N \"\" -f /run/operator")
+        for client, server, name in [(athena, artemis, "artemis"), (artemis, athena, "athena")]:
+            host = server.succeed("cat /etc/ssh/ssh_host_ed25519_key.pub").strip()
+            key = client.succeed("cat /run/operator.pub").strip()
+            client.succeed(f"echo {name}.awl {shlex.quote(host)} > /run/host-pins")
+            client.wait_until_succeeds(f"nc -zw2 {name}.awl 22", timeout=45)
+            client.fail(login(name))
+            server.succeed("install -d -o cloover -g users -m700 /home/cloover/.ssh",
+                           f"echo {shlex.quote(key)} > /home/cloover/.ssh/authorized_keys")
+            client.succeed(login(name))
+        athena.fail("nc -zw2 192.168.1.1 22")
+        artemis.fail("nc -zw2 192.168.1.2 22")
     phone.wait_until_succeeds(probe(2283), timeout=55)
     pi.wait_until_succeeds(probe(5000), timeout=55)
     for vm in [pi, phone]:
-        vm.fail(probe(22))
+        vm.fail("nc -zw2 athena.awl 22", "nc -zw2 artemis.awl 22")
     phone.fail(probe(2283, "192.168.1.2"))
     phone.fail(probe(5000))
     with subtest("Computer-only bidirectional vault over AWL"):
@@ -143,7 +168,7 @@ in pkgs.testers.runNixOSTest {
         phone.fail("nc -zw2 athena.awl 22000")
     pi.succeed(probe(9999, "192.168.1.2"))
     pi.fail(probe(9999))
-    pi.fail(probe(22, "192.168.1.2"))
+    pi.fail("nc -zw2 192.168.1.2 22")
     for port in [5000, 8081]:
         pi.wait_until_succeeds(probe(port), timeout=15)
         artemis.fail(probe(port))
@@ -161,11 +186,12 @@ in pkgs.testers.runNixOSTest {
     pi.wait_until_succeeds(probe(5000), timeout=40)
     athena.succeed("/run/booted-system/specialisation/revoked/bin/switch-to-configuration test")
     athena.succeed("test -e /etc/revoked; systemctl start awl")
-    artemis.wait_until_succeeds(probe(22), timeout=40)
+    artemis.wait_until_succeeds(login("athena"), timeout=40)
     athena.succeed(probe(5000, "127.0.0.1"))
     pi.fail(probe(5000))
     pi.fail(probe(5701, proto="UDP4"))
-    artemis.succeed(probe(22))
+    artemis.succeed(login("athena"))
+    athena.succeed(login("artemis"))
     phone.succeed(probe(2283))
     pi.succeed("systemctl stop awl; cp /run/enroll/pins/pi /run/enroll/pins/athena")
     pi.fail("systemctl start awl")

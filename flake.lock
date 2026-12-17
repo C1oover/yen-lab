@@ -426,18 +426,18 @@
         "yen-std": "yen-std"
       },
       "locked": {
-        "lastModified": 1797534431,
-        "narHash": "sha256-oSu3DLzckkOLGmpmqQGx8Y6h9qvG6MxNCDybhyDGKOM=",
-        "ref": "refs/heads/main",
-        "rev": "d1d30843e2ac11edcc301d9c246e3ba511d35682",
-        "revCount": 28,
-        "type": "git",
-        "url": "file:///home/dev/yen-resources"
+        "lastModified": 1797535708,
+        "narHash": "sha256-cTh0hcGNIBvrarByv4OJuo9Ijqr/h43iFmVMDCKU7FA=",
+        "owner": "C1oover",
+        "repo": "yen-lab",
+        "rev": "7b60a5b6dd4cfe5e468afdff1e400b0287b4e6c0",
+        "type": "github"
       },
       "original": {
-        "rev": "d1d30843e2ac11edcc301d9c246e3ba511d35682",
-        "type": "git",
-        "url": "file:///home/dev/yen-resources"
+        "owner": "C1oover",
+        "repo": "yen-lab",
+        "rev": "7b60a5b6dd4cfe5e468afdff1e400b0287b4e6c0",
+        "type": "github"
       }
     },
     "root": {

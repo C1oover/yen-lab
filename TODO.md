@@ -1,6 +1,8 @@
 # After the first slice
 
-- Keep the framework input pinned. Switch to a portable source URL after publication is authorized.
+- [x] Pin the public framework revision independently of the synthetic lab branch.
+- [x] Exercise mutual desktop SSH logins, enforce the admin invariant with Yen and Lean and reject a synthetic phone grant.
+- Test real guest SSH sessions with independent guest credentials. Keep network grants separate from sudo permissions.
 - Before a published editor or notes aspect, test the actual GUI and user session, upgrades, ownership, file-locking and removal. Keep personal extensions and integrations separate.
 - Validate a real external client only under separate authorization. Establish identity proof, protected carriage, rotation and removal. Confirm that read-only semantics satisfy the threat model.
 - Replace temporary test bootstrap with independent recovery authority and authenticated history. Exercise scheduled backups, restore drills, retention, protected pruning and migration.
@@ -17,7 +19,8 @@
 - Exercise full upstream rekey tooling with a separate issuer, review pin distribution and test guest replacement. The current test uses the upstream helper functions. Address openresolv integration before enabling native AWL DNS on that stack.
 - Test the Pi CLI, model endpoint credentials, production-sized volumes and agent services using local dummy endpoints. GPU Strata, llama.cpp model loading and FoundryVTT v14 need separate runtime verification. Keep unlicensed archives out of the store.
 - Exercise cfingress against a local ingress surrogate. Nixarr currently covers the ACL and placement only. Add media services independently if selected.
-- Exercise the complete Niri session in a disposable guest. Verify Dux PAM, lock on suspend, Yazi portal, fonts, location denial, Zsh widgets and the absence of Matugen side effects. Resolve the Stylix release mismatch when compatible pins are available.
+- [x] Boot the selected desktop modules and run a nested Niri session, Dux, Ghostty, Yazi and a user shell workflow.
+- Verify direct DRM rendering, authenticated login, Dux PAM, lock on suspend, Yazi portal, fonts, location denial, Zsh widgets and the absence of Matugen side effects. Resolve the Stylix release mismatch when compatible pins are available.
 - Test the actual app data paths and restore credentials with disposable accounts before trusting reset root. Prioritize Proton, Tesseract, Steam, Obsidian, Valent, LocalSend and Flatpak user data. Check Helium extensions and optional Zen transition separately. Do not port live cookies.
 - Verify rootless Distrobox with a pinned local image. Validate hardware profiles without switching the builder. Build the patched kernel and evaluate signing, power and suspend per host. Check Matter, Thread and USB behavior with synthetic devices.
 - Verify snapshot fail-closed behavior on a provisioned bcachefs subvolume. Test Immich uploads and consistent database plus media recovery against disposable append-only storage. Plan independent drive rotation later. Do not infer cloud recovery from the workspace test.

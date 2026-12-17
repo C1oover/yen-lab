@@ -1,10 +1,9 @@
 { yen, ... }: {
   yen = {
-    host.artemis = { users = [ yen.user.cloover ]; use = with yen.aspects; [ desktop tablet administrator ]; };
-    aspects.administrator.resources = {
+    host.artemis = { users = [ yen.user.cloover ]; use = with yen.aspects; [ desktop tablet administrator manageAthena ]; };
+    aspects.tablet.resources = {
       mesh.address = "10.88.0.2";
       needs = [
-        { service = "admin/ssh"; node = "athena"; mesh = true; }
         { service = "sync/vault"; node = "athena"; mesh = true; }
       ];
     };

@@ -55,6 +55,7 @@
             fonts.monospace = { package = pkgs.nerd-fonts.jetbrains-mono; name = "JetBrainsMono Nerd Font"; };
           };
           environment = {
+            systemPackages = [ pkgs.xwayland-satellite ];
             sessionVariables.NIRI_CONFIG = "/etc/niri/config.kdl";
             etc."dms/cli-policy.json".text = builtins.toJSON {
               disable_lock_ipc_unlock = true;

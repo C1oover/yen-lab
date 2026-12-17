@@ -1,7 +1,7 @@
 {
   description = "Independent synthetic workspace using Yen resources";
   inputs = {
-    resources.url = "git+file:///home/dev/yen-resources?rev=d1d30843e2ac11edcc301d9c246e3ba511d35682";
+    resources.url = "github:C1oover/yen-lab/7b60a5b6dd4cfe5e468afdff1e400b0287b4e6c0";
     age = { url = "github:ryantm/agenix/5e5b88a0c8e56f291a108c2fe9934054d9745b2e"; inputs.nixpkgs.follows = "nixpkgs"; };
     rekey = { url = "github:oddlama/agenix-rekey/87e5d5f2ca5de294eb5386c2773b94d58ec9773b"; flake = false; };
     awl = { url = "github:C1oover/anywherelanix/c2b7101d84638f53131fa02157c6146b59c284a7"; inputs.nixpkgs.follows = "nixpkgs"; };
@@ -58,6 +58,8 @@
       runners = builtins.mapAttrs (_: s: s.config.microvm.declaredRunner)
         (nixpkgs.lib.filterAttrs (n: _: fleet.plan.nodes.${n}.parent != null) systems);
       checks.x86_64-linux = {
+        sshPolicy = import ./ssh-proof.nix { inherit inputs pkgs fleet mkFleet; };
+        session = import ./session-test.nix { inherit inputs pkgs fleet; };
         displayPatches = import ./patch-test.nix { inherit pkgs; };
         home = import ./home-test.nix { inherit inputs pkgs fleet; system = systems.artemis; };
         browser = import ./browser-test.nix { inherit pkgs; };

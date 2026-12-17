@@ -14,7 +14,7 @@ The review has 81 selections and 23 comments. Comments take priority over preset
 
 ## Identities and data
 
-- Artemis is an administrator. Athena offers SSH to it only. AWL carries compatibility traffic with named receiver rules. Keep public bootstrap and real tunnels off. Short peer names and .awl aliases are generated on managed systems. Native distributed discovery and VPN switching require further work.
+- Athena and Artemis are both administrators. They request SSH to each other, Pi and Home Assistant. AWL carries compatibility traffic with named receiver rules. Keep public bootstrap and real tunnels off. Short peer names and .awl aliases are generated on managed systems. Native distributed discovery and VPN switching require further work.
 - Sensitive endpoints require separately authenticated hybrid post-quantum protection. The independent framework has a TLS adapter. This fleet has not composed it with AWL. Treat every mesh service here as lab-only. Use independent agenix and rekey recipients, age v1 allowed for files. Never distribute issuer keys.
 - Model Android as an external peer for Home Assistant and Immich. No SSH, vault or media server. Valent and LocalSend are desktop clients only. Syncthing-Fork requires a separately approved dataset. Keep the iPhone local-only with LocalSend. No iOS gateway, implicit pairing, phone enrollment or shared phone identity.
 - Use bcachefs for primary machines and simple ext4 test or guest disks. Reset root and preserve selected user data. Keep computer-only bidirectional vault sync and independent Git metadata. Pi receives a separate curated inbox, never the vault. Local snapshots and encrypted history serve different purposes. An external drive remains a later option.

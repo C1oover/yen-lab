@@ -2,14 +2,13 @@
   yen = {
     host.athena = {
       users = [ yen.user.cloover ];
-      use = with yen.aspects; [ desktop workstation strata embeddings controls photos haClient ];
+      use = with yen.aspects; [ desktop workstation administrator manageArtemis strata embeddings controls photos haClient ];
     };
     aspects = {
       workstation = {
         resources = {
           mesh.address = "10.88.0.1";
           offers."sync/vault" = { port = 22000; mesh = true; };
-          offers."admin/ssh" = { port = 22; mesh = true; };
           vault = { id = "cloud"; externalSite = "offsite"; };
         };
         nixos = {
@@ -17,7 +16,6 @@
           services.xserver.videoDrivers = [ "nvidia" ];
           hardware.nvidia.open = true;
           programs.coolercontrol.enable = true;
-          services.openssh = { enable = true; openFirewall = false; };
           environment.etc."niri/outputs.kdl".text = ''
             output "DP-1" { mode "2560x1440@164.999"; variable-refresh-rate; }
             output "HDMI-A-1" { mode "3840x2160@60"; position x=2560 y=-360; }
@@ -37,9 +35,7 @@
         };
       };
       controls.resources.needs = [
-        { service = "pi/ssh"; node = "pi"; mesh = true; }
         { service = "games/foundry"; node = "foundryvtt"; mesh = true; }
-        { service = "ha/ssh"; node = "home-assistant"; mesh = true; }
       ];
     };
   };

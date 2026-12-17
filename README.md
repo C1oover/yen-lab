@@ -1,6 +1,6 @@
 # Yen consumer lab
 
-This repository holds two independent, synthetic examples. The framework lives in a separate repository. The hardware names stand for lab roles. All addresses, disks, enrollment paths, DNS names and secrets are synthetic. Do not switch a machine to these outputs.
+This branch holds two independent, synthetic examples. The reusable [framework](https://github.com/C1oover/yen-lab/tree/main) lives on `main`. The two branches have independent histories. The hardware names stand for lab roles. All addresses, disks, enrollment paths, DNS names and secrets are synthetic. Do not switch a machine to these outputs.
 
 ## Named fleet
 
@@ -13,15 +13,23 @@ This repository holds two independent, synthetic examples. The framework lives i
 
 | Receiver | Mesh sender | TCP |
 | --- | --- | --- |
+| Artemis | Athena | 22 |
 | Athena | Artemis | 22, 22000 |
 | Athena | Android | 2283 |
 | Home Assistant | Android | 8123 |
 | Athena | Pi | 5000, 8081 |
-| Pi | Athena | 22 |
+| Pi | Athena, Artemis | 22 |
 | FoundryVTT | Athena, cfingress | 30000 |
 | Home Assistant | Athena | 22, 8123 |
+| Home Assistant | Artemis | 22 |
 
 Foundry has no ordinary firewall exception. The optional ingress process stays off. The iPhone has no mesh identity or grants. No handset is a build target. The optional media fixture is outside this fleet. The mesh remains experimental and grants access at node granularity. See [review decisions](CHOICES.md) before changing any grants.
+
+### Administrative access
+
+Both computers select [administrator](fleet/admin.nix), request each other explicitly and receive mesh grants to the two guest SSH services. Application access is separate. Enroll each client key and pin each host key independently. The [desktop daemon](admin-ssh.nix) permits only the named account with interactive password and root logins disabled. No real keys are shipped. Guest grants describe reachability, and do not provision accounts.
+
+The [Yen invariant](ssh-proof.nix) projects TCP 22 grants from the resolved fleet, including ranges and mesh-wide allowances. It checks every source against the administrator selection. The pinned upstream Lean verifier must accept this verdict and reject an Android SSH request added to the same fleet. This proves a property of the projected facts. The projection, OpenSSH and firewall still require executable tests.
 
 ### Local state
 
@@ -35,6 +43,7 @@ Photo history includes the Immich library and a PostgreSQL dump. The repository 
 
 ```sh
 nix eval --json .#fleet.nodes.athena
+nix build --no-link -L .#checks.x86_64-linux.{sshPolicy,mesh,session}
 nix eval --json .#mediaPlan.nodes.nixarr.incoming
 nix eval --json .#profileDrvs
 nix build --no-link .#labSystems.athena.config.system.build.toplevel .#labSystems.artemis.config.system.build.toplevel
@@ -42,7 +51,7 @@ nix build --no-link .#runners.pi .#runners.cfingress .#runners.foundryvtt .#runn
 nix flake check --no-update-lock-file --show-trace -L
 ```
 
-The fleet check evaluates system derivations, grant sets and optional profiles, and validates Niri using its parser. The mesh check boots four Linux VMs. It runs AWL and Syncthing, with echo services for port policy and one Linux surrogate for Android. The browser check tests same-origin cookie and local storage behavior. The home check uses disposable ext4 and the Artemis state projection. The appliance check cold-boots a networkless Home Assistant guest twice. [Test enrollment](test-enroll.nix) simulates both authority and recipient inside disposable guests. Keep real authorities separate.
+The fleet check evaluates system derivations, grant sets and optional profiles, and validates Niri using its parser. The mesh check boots four Linux VMs. It runs AWL, OpenSSH and Syncthing, with echo services for other port checks and one Linux surrogate for Android. The browser check tests same-origin cookie and local storage behavior. The [session check](session-test.nix) boots the Artemis desktop modules offline, with a disposable login and nested Wayland display. It exercises Home Manager, a real user shell, program behavior, Dux startup and a Ghostty window running Yazi. The home check uses disposable ext4 and the Artemis state projection. The appliance check cold-boots a networkless Home Assistant guest twice. [Test enrollment](test-enroll.nix) simulates both authority and recipient inside disposable guests. Keep real authorities separate.
 
 ## Workspace recovery slice
 
@@ -68,4 +77,4 @@ The check boots three disposable guests. It verifies mount ownership and a real 
 
 ## Development
 
-The framework is a pinned local Git input because it has not been published. The consumer lock follows that revision's Yen, std, Nixpkgs and Preservation dependencies. For another checkout, update the local URL and revision in flake.nix and run `nix flake lock`. Review the lock diff before building. This checkout and its relative file layout are independent of the framework's code. No system switch or live device is required.
+The framework input pins a GitHub revision on `main`. The consumer lock follows that revision's Yen, std, Nixpkgs and Preservation dependencies. For a local framework edit use `nix flake check --override-input resources path:../yen-resources`. Before publishing, pin the reviewed GitHub commit in flake.nix and run `nix flake lock`. Review the lock diff before building. This checkout and its relative file layout are independent of the framework's code. No system switch or live device is required.
