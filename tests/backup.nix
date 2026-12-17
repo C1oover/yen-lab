@@ -1,6 +1,6 @@
 { pkgs, resolve, project }:
 let
-  node = (resolve {
+  deployment = external: (resolve {
     hosts = {
       source = [ {
         app = "writer";
@@ -9,15 +9,26 @@ let
           state.documents = { path = "/srv/documents"; backups = 1; };
           state.private = { path = "/srv/private"; class = "local"; };
         };
-      } ];
+      } ] ++ pkgs.lib.optional external {
+        app = "archive";
+        body.vault = { id = "store"; externalSite = "west"; };
+      };
+    } // pkgs.lib.optionalAttrs (!external) {
       vault = [ { app = "archive"; body = { site = "west"; vault.id = "store"; }; } ];
     };
   }).nodes.source;
+  node = deployment true;
   projection = project { inherit node; users.root.group = "root"; };
   task = import ../adapters/restic.nix {
+    external.store = { host = "vault"; port = 9090; };
     job = builtins.head node.backups;
     inherit (projection) rows;
   };
+  invalid = external: !(builtins.tryEval (builtins.deepSeq (import ../adapters/restic.nix {
+    inherit external;
+    job = builtins.head node.backups;
+    inherit (projection) rows;
+  }) true)).success;
   # Transport credentials are created independently of repository passwords.
   client = {
     virtualisation.memorySize = 2048;
@@ -36,7 +47,13 @@ let
     ];
   };
 in
+assert invalid {} && invalid { store.host = "user@untrusted"; } && invalid { store = { host = "vault"; port = 0; }; };
 assert builtins.length node.backups == 1;
+assert (builtins.head node.backups).destination.receiver == null;
+assert task == import ../adapters/restic.nix {
+  job = builtins.head (deployment false).backups;
+  inherit (projection) rows;
+};
 pkgs.testers.runNixOSTest {
   name = "yen-backup";
   nodes = {

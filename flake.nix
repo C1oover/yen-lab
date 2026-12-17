@@ -34,6 +34,7 @@
         experimental = {
           syncthing = import ./adapters/syncthing.nix;
           tls = import ./adapters/tls.nix;
+          restic = import ./adapters/restic.nix;
         };
       };
       yenModules.resources = import ./adapters/yen.nix;
