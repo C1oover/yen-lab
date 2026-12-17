@@ -1,6 +1,9 @@
 # Evaluation profiles. These require additional artifacts and never autostart on the lab.
 { inputs, systems }:
 let
+  hardware = system: module: system.extendModules {
+    modules = [ inputs.lanzaboote.nixosModules.lanzaboote ./hardware/secure-boot.nix module ];
+  };
   gpu = systems.athena.extendModules {
     modules = [
       ({ pkgs, config, ... }: {
@@ -21,6 +24,8 @@ let
           context = 262144;
           apiKeyFile = config.age.secrets.strata.path;
         };
+        services.comfyui = { enable = true; listen = [ "127.0.0.1" ]; };
+        systemd.services.comfyui.wantedBy = inputs.nixpkgs.lib.mkForce [];
         systemd.services.strata.environment.STRATA_CACHE_MESSAGE_BOUNDARY = "1";
       })
     ];
@@ -43,4 +48,8 @@ let
       })
     ];
   };
-in { inherit gpu licensed; }
+in {
+  inherit gpu licensed;
+  tabletBoot = hardware systems.artemis ./hardware/artemis.nix;
+  workstationBoot = hardware systems.athena ./hardware/athena.nix;
+}

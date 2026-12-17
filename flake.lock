@@ -426,16 +426,16 @@
         "yen-std": "yen-std"
       },
       "locked": {
-        "lastModified": 1797500357,
-        "narHash": "sha256-qcQTzpQy85fCJ21aGpF1Dv4OzigP3V1WbgPaHJ1e+/g=",
+        "lastModified": 1797534431,
+        "narHash": "sha256-oSu3DLzckkOLGmpmqQGx8Y6h9qvG6MxNCDybhyDGKOM=",
         "ref": "refs/heads/main",
-        "rev": "750edb743f841d3bd41d35ebb75f86a144020452",
-        "revCount": 27,
+        "rev": "d1d30843e2ac11edcc301d9c246e3ba511d35682",
+        "revCount": 28,
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       },
       "original": {
-        "rev": "750edb743f841d3bd41d35ebb75f86a144020452",
+        "rev": "d1d30843e2ac11edcc301d9c246e3ba511d35682",
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       }
@@ -530,17 +530,17 @@
         "tinted-zed": "tinted-zed"
       },
       "locked": {
-        "lastModified": 1795479262,
-        "narHash": "sha256-bzTDA4xxj8+KNo/qWDgDGOKqfWWlH5GCkVw+e70HWu0=",
+        "lastModified": 1796772142,
+        "narHash": "sha256-36R2EmHGmBeV716Au00MlA5Jwnf3nPrmLb2u4BNghdQ=",
         "owner": "nix-community",
         "repo": "stylix",
-        "rev": "926063673683f3ed4810ae3edac4d69df7adf42a",
+        "rev": "e58bc9045048a20e8e69198b698924c3eac045e5",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
         "repo": "stylix",
-        "rev": "926063673683f3ed4810ae3edac4d69df7adf42a",
+        "rev": "e58bc9045048a20e8e69198b698924c3eac045e5",
         "type": "github"
       }
     },

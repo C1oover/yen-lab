@@ -1,7 +1,7 @@
 {
   description = "Independent synthetic workspace using Yen resources";
   inputs = {
-    resources.url = "git+file:///home/dev/yen-resources?rev=750edb743f841d3bd41d35ebb75f86a144020452";
+    resources.url = "git+file:///home/dev/yen-resources?rev=d1d30843e2ac11edcc301d9c246e3ba511d35682";
     age = { url = "github:ryantm/agenix/5e5b88a0c8e56f291a108c2fe9934054d9745b2e"; inputs.nixpkgs.follows = "nixpkgs"; };
     rekey = { url = "github:oddlama/agenix-rekey/87e5d5f2ca5de294eb5386c2773b94d58ec9773b"; flake = false; };
     awl = { url = "github:C1oover/anywherelanix/c2b7101d84638f53131fa02157c6146b59c284a7"; inputs.nixpkgs.follows = "nixpkgs"; };
@@ -15,7 +15,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     stylix = {
-      url = "github:nix-community/stylix/926063673683f3ed4810ae3edac4d69df7adf42a";
+      url = "github:nix-community/stylix/e58bc9045048a20e8e69198b698924c3eac045e5";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
@@ -45,6 +45,11 @@
       packages.x86_64-linux = (import ./packages/extras.nix pkgs) // {
         helium = import ./packages/helium.nix { inherit pkgs; };
       };
+      devShells.x86_64-linux.default = pkgs.mkShellNoCC {
+        packages = with pkgs; [
+          deadnix nix-init nix-inspect nix-tree nix-update nurl statix vulnix nixpkgs-review nixfmt
+        ];
+      };
       fleet = fleet.plan;
       labSystems = systems;
       systemDrvs = derivations systems;
@@ -53,6 +58,9 @@
       runners = builtins.mapAttrs (_: s: s.config.microvm.declaredRunner)
         (nixpkgs.lib.filterAttrs (n: _: fleet.plan.nodes.${n}.parent != null) systems);
       checks.x86_64-linux = {
+        displayPatches = import ./patch-test.nix { inherit pkgs; };
+        home = import ./home-test.nix { inherit inputs pkgs fleet; system = systems.artemis; };
+        browser = import ./browser-test.nix { inherit pkgs; };
         appliance = import ./appliance-test.nix { inherit inputs pkgs; guest = systems.home-assistant; };
         mesh = import ./mesh-test.nix { inherit inputs pkgs fleet; };
         fleet = import ./fleet-test.nix {

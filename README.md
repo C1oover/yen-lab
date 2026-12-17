@@ -4,7 +4,7 @@ This repository holds two independent, synthetic examples. The framework lives i
 
 ## Named fleet
 
-- [Athena](fleet/hosts/athena.nix) and [Artemis](fleet/hosts/artemis.nix) select a shared [desktop](fleet/desktop.nix) and a local user. They share Fish, Niri, Zed, Ghostty, Obsidian, Spotify Player, CLI and Nix tooling. The display layouts are distinct. Artemis stays outside the mesh in the baseline.
+- [Athena](fleet/hosts/athena.nix) and [Artemis](fleet/hosts/artemis.nix) select a shared [desktop](fleet/desktop.nix) and a local user. [Applications](fleet/apps.nix) opt into user state and [Home Manager settings](home). Each computer has a local display layout, loader and optional [hardware profile](hardware). The baseline is a lab build without real hardware enrollment.
 - [Guest aspects](fleet/guests) select independent machines on Athena. The host selects runners through the resolved guest list. [Systems](systems.nix) projects synthetic bcachefs mounts, reset-root Preservation, permanent guest disks, one offline TAP bridge, separate enrollments and service addresses. No host routing, real disk selection or deployment is configured.
 - [Media](media.nix) is a separate optional composition. It demonstrates the original thirteen grants for Nixarr. It does not install the application suite. [Profiles](profiles.nix) evaluates the pinned CUDA Strata and licensed FoundryVTT v14 modules separately. They do not run in the default lab.
 - [Enrollment](secrets.nix) uses agenix and optional upstream agenix-rekey. Each enrolled node expects a protected recipient key, its own encrypted AWL identity and verified public peer ID files under `/persist/enrollment`. Pi and the optional GPU profile use separate host ciphertexts for the Strata credential. The ingress credential feeds systemd LoadCredential. Public tunnel autostart is disabled. See [the status and limitations](STATUS.md).
@@ -13,13 +13,23 @@ This repository holds two independent, synthetic examples. The framework lives i
 
 | Receiver | Mesh sender | TCP |
 | --- | --- | --- |
-| Athena | All enrolled peers | 22 |
+| Athena | Artemis | 22, 22000 |
+| Athena | Android | 2283 |
+| Home Assistant | Android | 8123 |
 | Athena | Pi | 5000, 8081 |
 | Pi | Athena | 22 |
 | FoundryVTT | Athena, cfingress | 30000 |
 | Home Assistant | Athena | 22, 8123 |
 
-Foundry also permits TCP 30000 through its ordinary firewall. This is a declared exception, with no public route on the lab bridge. The mesh remains experimental and grants access at node granularity. No real endpoint, credential or cloud tunnel is required for testing.
+Foundry has no ordinary firewall exception. The optional ingress process stays off. The iPhone has no mesh identity or grants. No handset is a build target. The optional media fixture is outside this fleet. The mesh remains experimental and grants access at node granularity. See [review decisions](CHOICES.md) before changing any grants.
+
+### Local state
+
+The reset-root composition assumes a provisioned bcachefs subvolume at `/persist/live` and a private sibling `/persist/snapshots`. Daily and pre-switch snapshots cover the granular binds in `live`. They exclude guest disks, models, enrollment and the separate box user. Pre-switch checks call the running generation's service and fail the switch on error. Test the transition separately before adopting it.
+
+For the vault, provision a separate Syncthing home on each computer under `~/.local/state/syncthing` and pin the opposite public ID at `/persist/enrollment/sync/<peer>`. The service owns its generated configuration. Only Athena accepts overlay connections on 22000. Run `vault-git init` once per computer before using `vault-git add` and `vault-git commit`. The two indexes and histories stay local.
+
+Photo history includes the Immich library and a PostgreSQL dump. The repository name ends in `.invalid`. Its server must independently enforce append-only access and hold no client encryption secrets. There is no real backup target.
 
 ### Reproduce
 
@@ -32,7 +42,7 @@ nix build --no-link .#runners.pi .#runners.cfingress .#runners.foundryvtt .#runn
 nix flake check --no-update-lock-file --show-trace -L
 ```
 
-The fleet check evaluates system derivations, grant sets and optional profiles, and validates Niri using its parser. The mesh test runs three disposable NixOS test machines. It enrolls Artemis for a negative control and uses echo listeners. The appliance check cold-boots a networkless variant of the Home Assistant microVM twice. Only test guests generate keys. [Test enrollment](test-enroll.nix) briefly simulates both the authority and recipient inside a disposable guest. Real deployments must keep the authority separate.
+The fleet check evaluates system derivations, grant sets and optional profiles, and validates Niri using its parser. The mesh check boots four Linux VMs. It runs AWL and Syncthing, with echo services for port policy and one Linux surrogate for Android. The browser check tests same-origin cookie and local storage behavior. The home check uses disposable ext4 and the Artemis state projection. The appliance check cold-boots a networkless Home Assistant guest twice. [Test enrollment](test-enroll.nix) simulates both authority and recipient inside disposable guests. Keep real authorities separate.
 
 ## Workspace recovery slice
 

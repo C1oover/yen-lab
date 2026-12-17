@@ -21,6 +21,39 @@ let
   ]);
   revoked = project (map (a: a // { body = removeAttrs a.body [ "needs" ]; }) facts.guests.pi.apps);
   endpoints = { phone = "/ip4/192.168.1.3/tcp/4100"; artemis = "/ip4/192.168.1.1/tcp/4100"; athena = "/ip4/192.168.1.2/tcp/4100"; pi = "/ip4/192.168.1.4/tcp/4100"; };
+  sync = name: { config, ... }: let
+    node = fleet.plan.nodes.${name};
+    inherit (inputs) resources;
+    inherit (resources.lib.preservation { inherit node; users = config.users.users; }) rows;
+    vault = import ./home/vault.nix { inherit pkgs; };
+  in {
+    imports = [ (import ./sync.nix { inherit resources node rows; }) ];
+    users = {
+      users = {
+        cloover = { isSystemUser = true; group = "users"; home = "/home/cloover"; };
+        # The resolved host checks ownership of the photo service directories too.
+        immich = { isSystemUser = true; group = "immich"; };
+        postgres = { isSystemUser = true; group = "postgres"; };
+      };
+      groups.immich = {};
+      groups.postgres = {};
+    };
+    systemd = {
+      services.yen-sync.wantedBy = lib.mkForce [];
+      tmpfiles.rules = [
+        "d /persist/enrollment/sync 0700 root root -"
+        "d /home/cloover 0700 cloover users -"
+        "d /home/cloover/.local 0700 cloover users -"
+        "d /home/cloover/Documents 0700 cloover users -"
+        "d /home/cloover/.local/state 0700 cloover users -"
+        "d /home/cloover/.local/share 0700 cloover users -"
+        "d /home/cloover/.local/state/syncthing 0700 cloover users -"
+        "d /home/cloover/Documents/Vault 0700 cloover users -"
+        "d /home/cloover/.local/share/vault-git 0700 cloover users -"
+      ];
+    };
+    environment.systemPackages = [ pkgs.syncthing ] ++ vault.home.packages;
+  };
   machine = name: node: { lib, config, ... }: {
     imports = [ (import ./mesh.nix {
       inherit inputs name;
@@ -29,7 +62,7 @@ let
       socks5 = name == "pi";
       root = "/run/enroll";
       node = if name == "athena" && config.specialisation == {} then revoked.nodes.athena else node;
-    }) ];
+    }) ] ++ lib.optional (builtins.elem name [ "athena" "artemis" ]) (sync name);
     specialisation = lib.optionalAttrs (name == "athena") {
       revoked.configuration.environment.etc."revoked".text = "yes";
     };
@@ -88,6 +121,26 @@ in pkgs.testers.runNixOSTest {
         vm.fail(probe(22))
     phone.fail(probe(2283, "192.168.1.2"))
     phone.fail(probe(5000))
+    with subtest("Computer-only bidirectional vault over AWL"):
+        base = "/home/cloover/Documents/Vault"
+        home = "/home/cloover/.local/state/syncthing"
+        user = "runuser -u cloover -- "
+        for vm in [athena, artemis]:
+            vm.succeed(user + f"syncthing generate --home={home}", user + "vault-git init")
+        for sender, receiver, name in [(artemis, athena, "artemis"), (athena, artemis, "athena")]:
+            pin = sender.succeed(user + f"syncthing device-id --home={home}").strip()
+            assert pin.replace("-", "").isalnum()
+            receiver.succeed(f"echo {pin} >/persist/enrollment/sync/{name}", "systemctl start yen-sync")
+            if receiver is athena:
+                athena.wait_until_succeeds("ss -lnt | grep -F 10.88.0.1:22000", timeout=30)
+        athena.succeed(user + f"sh -c 'echo first > {base}/a.md'", user + "vault-git add a.md",
+                       user + "vault-git -c user.email=lab@example.invalid -c user.name=test commit -m initial")
+        artemis.wait_until_succeeds(f"grep -Fx first {base}/a.md", timeout=90)
+        artemis.succeed(user + f"sh -c 'echo second > {base}/a.md'", f"test ! -e {base}/.git")
+        artemis.fail(user + "vault-git rev-parse --verify HEAD")
+        athena.wait_until_succeeds(f"grep -Fx second {base}/a.md", timeout=90)
+        athena.succeed(user + "vault-git show HEAD:a.md | grep -Fx first")
+        phone.fail("nc -zw2 athena.awl 22000")
     pi.succeed(probe(9999, "192.168.1.2"))
     pi.fail(probe(9999))
     pi.fail(probe(22, "192.168.1.2"))

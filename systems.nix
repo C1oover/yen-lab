@@ -64,17 +64,18 @@ let
     inherit system;
     modules = fleet.modules.${name} ++ [
       (base name node)
+      inputs.home-manager.nixosModules.home-manager
+      inputs.stylix.nixosModules.stylix
       inputs.preservation.nixosModules.default
-      ({ config, ... }: {
-        boot.loader.systemd-boot.enable = true;
+      (import ./storage.nix { inherit resources node; })
+      {
         fileSystems = {
           "/" = { device = "tmpfs"; fsType = "tmpfs"; };
           "/nix" = { device = "/dev/disk/by-label/LABSTORE"; fsType = "bcachefs"; neededForBoot = true; };
           "/boot" = { device = "/dev/disk/by-label/LABBOOT"; fsType = "vfat"; };
           "/persist" = { device = "/dev/disk/by-label/LABDATA"; fsType = "bcachefs"; neededForBoot = true; };
         };
-        inherit (resources.lib.preservation { inherit node; users = config.users.users; }) preservation;
-      })
+      }
     ] ++ lib.optionals (node.guests != []) [
       (inputs.micro + "/nixos-modules/host")
       {

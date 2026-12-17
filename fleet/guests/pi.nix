@@ -5,6 +5,7 @@
       resources = {
         mesh.address = "10.88.0.3";
         state.data = "/var/lib/pi";
+        state.inbox = { path = "/srv/inbox"; owner = "pi"; group = "users"; };
         offers."pi/ssh" = { port = 22; mesh = true; };
         needs = [
           { service = "inference/strata"; select = "parent"; mesh = true; }
@@ -32,6 +33,7 @@
         };
         environment.variables.EMBEDDINGS_URL = serviceURL "inference/embeddings" + "/v1";
         systemd.tmpfiles.rules = [
+          "d /srv/inbox 0700 pi users -"
           "d /var/lib/pi 0700 pi users -"
           "d /var/lib/pi/.pi/agent 0700 pi users -"
           "L /var/lib/pi/.pi/agent/models.json - - - - /etc/pi/models.json"

@@ -8,10 +8,12 @@
       workstation = {
         resources = {
           mesh.address = "10.88.0.1";
+          offers."sync/vault" = { port = 22000; mesh = true; };
           offers."admin/ssh" = { port = 22; mesh = true; };
           vault = { id = "cloud"; externalSite = "offsite"; };
         };
         nixos = {
+          boot.loader.systemd-boot.enable = true;
           services.xserver.videoDrivers = [ "nvidia" ];
           hardware.nvidia.open = true;
           programs.coolercontrol.enable = true;

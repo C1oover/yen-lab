@@ -26,7 +26,7 @@ let
       install -Dm644 product_logo_256.png "$out/share/icons/hicolor/256x256/apps/helium.png"
     '';
   };
-  slots = [ "01" "02" "03" "04" "05" "06" "07" "08" "admin" ];
+  slots = builtins.attrNames labels;
   launcher = pkgs.writeShellApplication {
     name = "helium";
     text = ''
@@ -54,9 +54,20 @@ let
         --class="helium-$profile" "''${extra[@]}" "$@"
     '';
   };
+  labels = {
+    "01" = "Personal";
+    "02" = "Work";
+    "03" = "Media";
+    "04" = "Machine Learning";
+    "05" = "Projects";
+    "06" = "IT";
+    "07" = "Stuff";
+    "08" = "Google and Discord";
+    admin = "Administration";
+  };
   entry = key: pkgs.makeDesktopItem {
     name = "helium-${key}";
-    desktopName = "Helium · ${key}";
+    desktopName = "Helium · ${labels.${key}}";
     exec = "${launcher}/bin/helium --space=${key} %U";
     icon = "helium";
     categories = [ "Network" "WebBrowser" ];

@@ -1,17 +1,19 @@
 # Development status
 
-Start with [the consumer guide](README.md) and [remaining work](TODO.md). The framework pin is 750edb7. Keep this unpublished consumer separate. Use only synthetic lab data.
+Review 1, framework pin `d1d3084`. Start with [choices](CHOICES.md), [reproduction](README.md) and [remaining work](TODO.md). The consumer is unpublished. Do not deploy it.
 
-## Verified on x86_64-linux
+## Evidence on x86_64-linux
 
-| Level | Evidence |
+| Level | Scope |
 | --- | --- |
-| Evaluation | Six default NixOS systems, separate GPU and licensed profiles, and a second Yen selection with thirteen media grants. Niri validated both KDL configurations. |
-| Build | Athena and Artemis system closures plus Pi, cfingress, FoundryVTT and Home Assistant runners. The default Foundry guest contains state and network policy only. The licensed package is confined to the separate evaluation profile. |
-| Boot | Three network test machines. A separate offline Home Assistant QEMU microVM reached HTTP 8123 twice and preserved the identity across a cold start. |
-| Mesh runtime | AWL 0.17.0 TUN and peer pins. Pi reached TCP 5000 and 8081 and a UDP range on Athena. The separately enrolled Artemis was denied. Both reached 22. Broad firewall allowances did not open direct access. A separate public echo endpoint was reachable. Switching Athena to the revoked configuration terminated access without a sender rebuild. |
-| Enrollment | Disposable age recipients and encrypted AWL identities. Upstream agenix-rekey helpers and agenix installation, wrong recipients, non-root denial, replacement of the age recipient, restart and duplicate pin refusal. No real master key, external authority or production enrollment. |
-| Names and local proxy | Static .awl names, direct and system DNS with systemd-resolved, SOCKS listener and non-root denial. No exit-node or Internet forwarding test. |
-| Recovery | Separate workspace fixture with Fish, reset, read-only Syncthing replica, synchronized deletion and independent Restic restore. |
+| Evaluation | Six default NixOS systems, separate hardware, GPU and licensed profiles, and a separate composition with thirteen media grants. Both Niri configurations passed the parser. |
+| Build | Athena and Artemis system closures and four runners. Helium, Tesseract and the DragonFruit installer built. Both Artemis display patches apply without fuzz to pinned Linux 6.18.68. No custom kernel or physical boot was tested. |
+| User state | A disposable ext4 machine using the Artemis projection checked writable bind mounts and parents, Zsh syntax, separate box account access denial and reset across two boots. A nested home regression also runs in the independent framework. |
+| Browser | Non-root Helium under Xvfb retained the same-origin cookie and local storage in space 01, isolated them from 02 and admin, and rejected invalid profiles and sandbox overrides. No real account or extension was used. |
+| Network | Four isolated Linux test machines ran AWL. Artemis reached Athena SSH. Pi and the phone surrogate were denied SSH. The surrogate reached the photo port only among its tested private grants. Echo listeners exercise policy, not the actual applications. Receiver changes revoked Pi access. |
+| Enrollment | Synthetic age recipients and AWL identities, upstream rekey helpers, wrong-recipient refusal, permission checks, recipient replacement and duplicate pin refusal. No external authority or phone was enrolled. |
+| Vault | Syncthing transferred notes both ways over AWL. The phone was denied port 22000. The original Git commit survived a remote edit and no Git index appeared in the replica. |
+| Appliance | The independent offline Home Assistant QEMU test checks HTTP 8123 and identity after a cold restart. No radio or phone integration. |
+| Recovery | Separate workspace fixture with Fish, reset, a read-only Syncthing replica, synchronized deletion and an independent Restic restore. No restore of Immich, the computer vault or either desktop was demonstrated. |
 
-The mesh test runs selected contracts against echo services. The appliance test omits network hardware and does not start AWL. Neither test runs the complete Athena bridge or demonstrates a working desktop, live inference, Foundry sessions, external ingress, physical radios or production cryptography. The full uploaded configuration has not been migrated. The local Git URL belongs to this consumer only.
+The full desktop session and the combined host/guest topology have not booted. The licensed Foundry package, CUDA profile, radio access, real tunnels, hardware signing and clocks are outside these tests. Stylix emits a release mismatch warning with the pinned development NixOS and Home Manager. Keep it visible. No real data belongs on the experimental network.

@@ -1,0 +1,22 @@
+# Consumer choices from review 1
+
+The review has 81 selections and 23 comments. Comments take priority over preset labels. Keep these decisions in the consumer. Use separate enrollment and synthetic data for every machine. Never copy a live profile, secret, public tunnel or disk identifier into the lab.
+
+## Desktop
+
+- Helium replaces Zen for daily use. Keep the eight original workspace names in the launcher menu, each backed by its own user-data directory, plus an admin profile with extensions disabled. `helium --space=02` selects Work. Separate browser storage does not protect against a compromised Linux account. Zen is a transition option only.
+- Browser extensions still need review for Helium. Check built-in blocking before adding uBlock Origin. Proton Pass and Proton VPN need individually verified Chromium builds. FireMonkey is Firefox-specific. Review specific scripts before choosing a replacement. Leave out Zen Internet and the Zen-only dark theme. Do not copy extension storage between profiles.
+- Proton Pass, Mail, Authenticator and VPN are user packages. No enrollment. Keep recovery codes and independent second factors outside the synced vault. Test VPN route coexistence before relying on on-demand mesh access.
+- Niri, Greetd and Dux provide the session, launcher, lock, notifications and bar. Static Rosé Pine via Stylix owns Ghostty, bat and btop. Dux can sample its background within the shell with both sets of Matugen templates disabled. Keep location opt-in. The file portal uses Yazi in Ghostty.
+- Zsh uses autosuggestions, syntax highlighting, Carapace and fzf-tab. Atuin owns Ctrl-R locally. Keep Starship minimal. Use ripgrep and rga, fd, zoxide, fzf, experimental tv, bat, eza, btop, aria2, rsync, tealdeer and navi. Git uses delta. Zed gets a local Nix language server and formatter. Keep external agents off. Use direnv with nix-direnv and place specialist Nix tools in `nix develop`.
+- Obsidian with CLI, Tesseract for Matrix, EURO-Office, OrcaSlicer, swayimg and mpv with uosc. mpv uses its high-quality profile. No neural upscaler has been verified. No music service. Concord remains review-only. Steam keeps GameMode and Proton GE without Gamescope or Bottles.
+- Prefer Nix. DragonFruit is a pinned Flatpak exception with an explicit user installer. Review its sandbox first. Enable nix-ld for foreign binaries. Distrobox uses rootless Podman under the dedicated unprivileged boxdev account. `dev-box` requires a digest and creates a separate home per box. Distrobox still assumes trusted images. No access to the primary account is granted.
+
+## Identities and data
+
+- Artemis is an administrator. Athena offers SSH to it only. AWL carries compatibility traffic with named receiver rules. Keep public bootstrap and real tunnels off. Short peer names and .awl aliases are generated on managed systems. Native distributed discovery and VPN switching require further work.
+- Sensitive endpoints require separately authenticated hybrid post-quantum protection. The independent framework has a TLS adapter. This fleet has not composed it with AWL. Treat every mesh service here as lab-only. Use independent agenix and rekey recipients, age v1 allowed for files. Never distribute issuer keys.
+- Model Android as an external peer for Home Assistant and Immich. No SSH, vault or media server. Valent and LocalSend are desktop clients only. Syncthing-Fork requires a separately approved dataset. Keep the iPhone local-only with LocalSend. No iOS gateway, implicit pairing, phone enrollment or shared phone identity.
+- Use bcachefs for primary machines and simple ext4 test or guest disks. Reset root and preserve selected user data. Keep computer-only bidirectional vault sync and independent Git metadata. Pi receives a separate curated inbox, never the vault. Local snapshots and encrypted history serve different purposes. An external drive remains a later option.
+- Athena hosts the Pi, ingress and Foundry guests on Cloud Hypervisor and Home Assistant on QEMU. Radios remain staged. Keep Foundry private to ingress and named mesh users. Omit the media server, Hermes and memory services. Strata, llama.cpp and the optional loopback-only ComfyUI service need separate runtime checks.
+- Hardware profiles keep Athena's tuned LACT seed and encrypted swap and Artemis's display fixes. Artemis uses zram in this proposal. Secure Boot material is external. Validate suspend and swap per machine. Keep printing local and Bluetooth available. Local builds by default, ordinary Nix remote builders when explicitly selected.
