@@ -25,7 +25,7 @@ let
   folders = map folder node.sync;
   device = name:
     let peer = peers.${name} or {};
-    in c.require (c.validPath false (peer.idFile or null) &&
+    in c.require (c.validPath false (peer.idFile or null) && builtins.match "/[a-zA-Z0-9._+@/-]+" peer.idFile != null &&
         builtins.isString (peer.address or null) && lib.hasPrefix "tcp://" peer.address)
       ("missing Syncthing enrollment for " + name) { inherit (peer) idFile address; };
   devices = lib.genAttrs (lib.unique (builtins.concatMap (f: f.devices) folders)) device;
@@ -48,6 +48,7 @@ in lib.mkIf (node.sync != []) {
     serviceConfig = {
       User = user;
       Group = group;
+      LoadCredential = lib.mapAttrsToList (name: peer: "pin-${name}:${peer.idFile}") devices;
       UMask = "0077";
       NoNewPrivileges = true;
       PrivateTmp = true;

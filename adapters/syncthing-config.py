@@ -17,7 +17,7 @@ version = ET.parse(home / "config.xml").getroot().attrib["version"]
 config = ET.Element("configuration", version=version)
 ids = {}
 for name, peer in spec["devices"].items():
-    identity = Path(peer["idFile"]).read_text().strip()
+    identity = (Path(os.environ["CREDENTIALS_DIRECTORY"]) / ("pin-" + name)).read_text().strip()
     if not re.fullmatch(r"[A-Z2-7]{7}(-[A-Z2-7]{7}){7}", identity) or identity in ids.values() or identity == own:
         raise ValueError(f"invalid or reused device pin for {name}")
     ids[name] = identity
