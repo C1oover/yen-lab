@@ -67,6 +67,8 @@ resources.offers."catalog/search" = 5000;
 resources.needs = [ "catalog/search" ];
 ```
 
+See [mesh access](mesh.md) for explicit node-level access on both ends. Ordinary declarations keep their application-level requirement.
+
 An integer denotes TCP. An explicit offer accepts `{ protocol = "udp"; port = 5353; }`. By default the contract has one provider. A string request always requires exactly one match. A socket belongs to just one offer per node, protocol and port. An unused offer grants nothing.
 
 For a service repeated across nodes, opt in at every provider and choose the intended recipients at the consumer. See [the test fixture](../tests/fixtures/replicas.nix).

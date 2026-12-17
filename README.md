@@ -25,6 +25,8 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Service verification](docs/service.md) covers the test-only mutual TLS profile and receiver revocation.
 
+[Mesh access](docs/mesh.md) covers opt-in node grants, manual peers and the experimental Anywherelanix adapter.
+
 [Storage policy](docs/storage.md) covers the host-selected bcachefs module and read-only snapshots.
 
 [Sharing](docs/sync.md) covers manual peers and the experimental Syncthing backend.
