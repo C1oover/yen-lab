@@ -32,6 +32,7 @@
         preservation = project;
         bcachefs = import ./adapters/bcachefs-module.nix;
         experimental = {
+          awl = import ./adapters/awl.nix;
           syncthing = import ./adapters/syncthing.nix;
           tls = import ./adapters/tls.nix;
           restic = import ./adapters/restic.nix;

@@ -26,8 +26,8 @@ let
       subject = { inherit node user app; };
       origin = entry.origin or app;
       body = fields (origin + " on " + node)
-        (if hasAttr node external then [ "needs" "shares" ]
-         else [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ]) (entry.body or null);
+        (if hasAttr node external then [ "needs" "shares" "mesh" ]
+         else [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" "mesh" ]) (entry.body or null);
       system = user == null;
     in require (label app && builtins.isString origin && origin != "") ("invalid aspect name or origin on " + node)
     (require ((!(body ? site) || (system && hasAttr node hosts && label body.site)) &&
@@ -54,9 +54,10 @@ let
   storage = import ./lib/state.nix c units;
   state = storage.rows;
   sync = import ./lib/sync.nix c { inherit state manual; };
-  services = import ./lib/services.nix c { inherit units parents; };
+  mesh = import ./lib/mesh.nix c units;
+  services = import ./lib/services.nix c { inherit units parents mesh; };
   backups = import ./lib/backups.nix c { inherit units state siteOf; };
-  access = node: {
+  access = node: mesh.project node // {
     outgoing = filter (e: e.consumer.node == node) services.flows;
     sync = sync node;
   };
