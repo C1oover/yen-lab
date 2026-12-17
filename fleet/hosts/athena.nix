@@ -2,11 +2,15 @@
   yen = {
     host.athena = {
       users = [ yen.user.cloover ];
-      use = with yen.aspects; [ desktop workstation strata embeddings controls ];
+      use = with yen.aspects; [ desktop workstation strata embeddings controls photos haClient ];
     };
     aspects = {
       workstation = {
-        resources.mesh = { address = "10.88.0.1"; tcp = [ 22 ]; };
+        resources = {
+          mesh.address = "10.88.0.1";
+          offers."admin/ssh" = { port = 22; mesh = true; };
+          vault = { id = "cloud"; externalSite = "offsite"; };
+        };
         nixos = {
           services.xserver.videoDrivers = [ "nvidia" ];
           hardware.nvidia.open = true;
@@ -34,7 +38,6 @@
         { service = "pi/ssh"; node = "pi"; mesh = true; }
         { service = "games/foundry"; node = "foundryvtt"; mesh = true; }
         { service = "ha/ssh"; node = "home-assistant"; mesh = true; }
-        { service = "ha/ui"; node = "home-assistant"; mesh = true; }
       ];
     };
   };

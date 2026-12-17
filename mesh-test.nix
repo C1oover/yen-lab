@@ -2,12 +2,15 @@
 let
   inherit (pkgs) lib;
   inherit (fleet) facts;
-  # Isolate a three-machine subset. Remove references to machines outside the lab.
+  # The fourth Linux guest stands in for a manually enrolled phone. Only
+  # project those requests for which this fixture contains the real provider.
+  only = names: builtins.filter (a: builtins.elem a.app names);
   hosts = {
-    athena = builtins.filter (a: a.app != "controls") facts.hosts.athena ++ [
+    athena = only [ "desktop" "workstation" "strata" "embeddings" "photos" ] facts.hosts.athena ++ [
       { app = "fixture"; body.offers."test/udp" = { port = 5700; endPort = 5702; protocol = "udp"; mesh = true; }; }
     ];
-    artemis = [ { app = "lab"; body.mesh.address = "10.88.0.2"; } ];
+    artemis = only [ "administrator" ] facts.hosts.artemis;
+    phone = only [ "androidPeer" "photoClient" ] facts.external.android;
   };
   project = apps: inputs.resources.lib.resolve {
     inherit hosts;
@@ -17,7 +20,7 @@ let
     { app = "probe"; body.needs = [ { service = "test/udp"; node = "athena"; mesh = true; } ]; }
   ]);
   revoked = project (map (a: a // { body = removeAttrs a.body [ "needs" ]; }) facts.guests.pi.apps);
-  endpoints = { artemis = "/ip4/192.168.1.1/tcp/4100"; athena = "/ip4/192.168.1.2/tcp/4100"; pi = "/ip4/192.168.1.3/tcp/4100"; };
+  endpoints = { phone = "/ip4/192.168.1.3/tcp/4100"; artemis = "/ip4/192.168.1.1/tcp/4100"; athena = "/ip4/192.168.1.2/tcp/4100"; pi = "/ip4/192.168.1.4/tcp/4100"; };
   machine = name: node: { lib, config, ... }: {
     imports = [ (import ./mesh.nix {
       inherit inputs name;
@@ -40,7 +43,7 @@ let
     services.resolved.enable = name == "pi";
     # Simulate applications that open their own ports globally. A separate
     # public listener on the same underlay proves the network is reachable.
-    networking.firewall.allowedTCPPorts = lib.optionals (name == "athena") [ 22 5000 8081 9999 ];
+    networking.firewall.allowedTCPPorts = lib.optionals (name == "athena") [ 22 2283 5000 8081 9999 ];
     environment.systemPackages = [ pkgs.jq pkgs.socat pkgs.curl pkgs.age pkgs.dig pkgs.netcat-openbsd ];
     virtualisation.memorySize = 1024;
   };
@@ -49,7 +52,7 @@ in pkgs.testers.runNixOSTest {
   nodes = lib.mapAttrs machine plan.nodes;
   testScript = ''
     start_all()
-    peers = {"athena": athena, "artemis": artemis, "pi": pi}
+    peers = {"athena": athena, "artemis": artemis, "pi": pi, "phone": phone}
     for name, vm in peers.items():
         vm.wait_for_unit("multi-user.target")
         vm.succeed("test $(stat -Lc %a /run/agenix/awl) = 400")
@@ -73,13 +76,18 @@ in pkgs.testers.runNixOSTest {
     pi.wait_until_succeeds("dig @127.0.0.66 +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
     pi.wait_until_succeeds("dig +short +tries=1 athena.awl A | grep -Fx 10.88.0.1", timeout=20)
     pi.fail("journalctl -u awl -b --no-pager | grep -F 'abort setting os dns'")
-    for port in [22, 5000, 8081, 9999]:
+    for port in [22, 2283, 5000, 8081, 9999]:
         athena.succeed(f"systemd-run --unit=port{port} socat TCP4-LISTEN:{port},reuseaddr,fork EXEC:/run/current-system/sw/bin/cat")
     athena.succeed("systemd-run --unit=udp socat UDP4-RECVFROM:5701,fork EXEC:/run/current-system/sw/bin/cat")
     def probe(port, target="athena.awl", proto="TCP4"):
         return f"echo ok | timeout 3 socat -T1 - {proto}:{target}:{port} | grep -qx ok"
-    for vm in [pi, artemis]:
-        vm.wait_until_succeeds(probe(22), timeout=55)
+    artemis.wait_until_succeeds(probe(22), timeout=55)
+    phone.wait_until_succeeds(probe(2283), timeout=55)
+    pi.wait_until_succeeds(probe(5000), timeout=55)
+    for vm in [pi, phone]:
+        vm.fail(probe(22))
+    phone.fail(probe(2283, "192.168.1.2"))
+    phone.fail(probe(5000))
     pi.succeed(probe(9999, "192.168.1.2"))
     pi.fail(probe(9999))
     pi.fail(probe(22, "192.168.1.2"))
@@ -100,11 +108,12 @@ in pkgs.testers.runNixOSTest {
     pi.wait_until_succeeds(probe(5000), timeout=40)
     athena.succeed("/run/booted-system/specialisation/revoked/bin/switch-to-configuration test")
     athena.succeed("test -e /etc/revoked; systemctl start awl")
-    pi.wait_until_succeeds(probe(22), timeout=40)
+    artemis.wait_until_succeeds(probe(22), timeout=40)
     athena.succeed(probe(5000, "127.0.0.1"))
     pi.fail(probe(5000))
     pi.fail(probe(5701, proto="UDP4"))
-    pi.succeed(probe(22))
+    artemis.succeed(probe(22))
+    phone.succeed(probe(2283))
     pi.succeed("systemctl stop awl; cp /run/enroll/pins/pi /run/enroll/pins/athena")
     pi.fail("systemctl start awl")
   '';

@@ -10,6 +10,18 @@
     strata = { url = "github:Nymphlet/strata-nix/68df9044722034c6b1d9810b0b717badbe2b9b48"; flake = false; };
     engine = { url = "github:Nymphlet/Strata/f67e91332eb84cd21720c3e1cc38ef252864c3b7"; flake = false; };
     llama = { url = "github:ggml-org/llama.cpp/3cf03257f219afbe7334045ff7c6a06ac68c627d"; flake = false; };
+    home-manager = {
+      url = "github:nix-community/home-manager/e101d9a9c6366e12006d2e540d8491b6396fe568";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    stylix = {
+      url = "github:nix-community/stylix/926063673683f3ed4810ae3edac4d69df7adf42a";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    lanzaboote = {
+      url = "github:nix-community/lanzaboote/69c7f74b872aae4f360bdd0050106e0fddfed7aa";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     yen.follows = "resources/yen";
     yen-std.follows = "resources/yen-std";
     nixpkgs.follows = "resources/nixpkgs";
@@ -30,6 +42,9 @@
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in {
       inherit plan;
+      packages.x86_64-linux = (import ./packages/extras.nix pkgs) // {
+        helium = import ./packages/helium.nix { inherit pkgs; };
+      };
       fleet = fleet.plan;
       labSystems = systems;
       systemDrvs = derivations systems;

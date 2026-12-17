@@ -7,7 +7,6 @@
       inherit (inputs) awl;
       identity = config.age.secrets.awl.path;
       pinDir = "${root}/pins";
-      public = if name == "foundryvtt" then [ "games/foundry" ] else [];
     })
   ];
   networking.firewall.allowedTCPPorts = [ 4100 ];

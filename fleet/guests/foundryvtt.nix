@@ -9,7 +9,6 @@
       };
       nixos = {
         microvm = { hypervisor = "cloud-hypervisor"; vcpu = 1; mem = 2048; vsock.cid = 40; };
-        networking.firewall.allowedTCPPorts = [ 30000 ];
       };
     };
   };

@@ -13,12 +13,14 @@ let
   mac = node: "02:00:00:11:22:" + lib.fixedWidthString 2 "0"
     (lib.toHexString (builtins.fromJSON (suffix node.mesh)));
   base = name: node: {
+    networking.hosts = lib.mapAttrs' (_: peer: lib.nameValuePair peer.address [ peer.domain ])
+      (node.mesh.peers or {});
     networking.hostName = name;
     services.openssh.hostKeys = [ { type = "ed25519"; path = "/persist/ssh/ssh_host_ed25519_key"; } ];
     system.stateVersion = "26.11";
     imports = lib.optional (node ? mesh) (import ./mesh.nix {
       inherit inputs name node;
-      endpoints = lib.mapAttrs (_: endpoint) node.mesh.peers;
+      endpoints = lib.mapAttrs (_: endpoint) (lib.intersectAttrs nodes node.mesh.peers);
     });
   };
   guest = name: node:
