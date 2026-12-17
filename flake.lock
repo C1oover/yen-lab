@@ -1,0 +1,111 @@
+{
+  "nodes": {
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 315532800,
+        "narHash": "sha256-rrESBejJ76eo7ISTjkVgk3qG+mdCPpFF0JBjiuhNygU=",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.zst"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1143038.082643466abd/nixexprs.tar.zst"
+      }
+    },
+    "preservation": {
+      "locked": {
+        "lastModified": 1792953443,
+        "narHash": "sha256-s/A2rSO2Ndf8Y5yiouesnI/3Zkn9pmVGF2NxFxOUvx8=",
+        "owner": "nix-community",
+        "repo": "preservation",
+        "rev": "00be7f7dd1a11ae0605386f2272288de7cf33abe",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "preservation",
+        "rev": "00be7f7dd1a11ae0605386f2272288de7cf33abe",
+        "type": "github"
+      }
+    },
+    "resources": {
+      "inputs": {
+        "nixpkgs": "nixpkgs",
+        "preservation": "preservation",
+        "yen": "yen",
+        "yen-std": "yen-std"
+      },
+      "locked": {
+        "lastModified": 1797474587,
+        "narHash": "sha256-sl3c1KTAbTh29eyI6pi8IYpQXbGiimx4tmK31q1DAT8=",
+        "ref": "refs/heads/main",
+        "rev": "e810a57bbd305a20e2eb42b180c5f6e32d0b9286",
+        "revCount": 22,
+        "type": "git",
+        "url": "file:///home/dev/yen-resources"
+      },
+      "original": {
+        "rev": "e810a57bbd305a20e2eb42b180c5f6e32d0b9286",
+        "type": "git",
+        "url": "file:///home/dev/yen-resources"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nixpkgs": [
+          "resources",
+          "nixpkgs"
+        ],
+        "preservation": [
+          "resources",
+          "preservation"
+        ],
+        "resources": "resources",
+        "yen": [
+          "resources",
+          "yen"
+        ],
+        "yen-std": [
+          "resources",
+          "yen-std"
+        ]
+      }
+    },
+    "yen": {
+      "locked": {
+        "lastModified": 1797173535,
+        "narHash": "sha256-lJ/QLnUR+2XKWyhUHVwLh/MLPC+1/vOG1s+cwbHkoME=",
+        "owner": "vic",
+        "repo": "yen",
+        "rev": "eeaf17e73672bb7f92147fa57696b474ec17bf3d",
+        "type": "github"
+      },
+      "original": {
+        "owner": "vic",
+        "repo": "yen",
+        "rev": "eeaf17e73672bb7f92147fa57696b474ec17bf3d",
+        "type": "github"
+      }
+    },
+    "yen-std": {
+      "locked": {
+        "dir": "std",
+        "lastModified": 1797173535,
+        "narHash": "sha256-lJ/QLnUR+2XKWyhUHVwLh/MLPC+1/vOG1s+cwbHkoME=",
+        "owner": "vic",
+        "repo": "yen",
+        "rev": "eeaf17e73672bb7f92147fa57696b474ec17bf3d",
+        "type": "github"
+      },
+      "original": {
+        "dir": "std",
+        "owner": "vic",
+        "repo": "yen",
+        "rev": "eeaf17e73672bb7f92147fa57696b474ec17bf3d",
+        "type": "github"
+      }
+    }
+  },
+  "root": "root",
+  "version": 7
+}
