@@ -12,6 +12,7 @@ let
         hosts.example = [ { app = "policy"; body = { inherit root; }; } ];
         users.example.alice = [ { app = "notes"; body.state = {
           data = "notes";
+          vault = ".local/share/vault";
           prefs = { path = ".prefs"; kind = "file"; mode = "0640"; };
         }; } ];
       }).nodes.example;
@@ -42,6 +43,7 @@ in pkgs.testers.runNixOSTest {
     start_all()
     for guest in (reset, native):
         guest.wait_for_unit("multi-user.target")
+    reset.succeed("su -s /bin/sh alice -c 'cd /home/alice && touch .local/share/scratch .local/share/vault/kept'")
     native.succeed("install -d -o alice -g users -m 700 /home/alice/notes",
                    "install -o alice -g users -m 640 /dev/null /home/alice/.prefs")
     reset.succeed("findmnt -n -t tmpfs /", "findmnt -n -t ext4 /persist",
@@ -59,6 +61,8 @@ in pkgs.testers.runNixOSTest {
         guest.succeed("grep -Fx keep /home/alice/notes/data", "grep -Fx prefs /home/alice/.prefs",
                       "stat -c '%U:%G:%a' /home/alice/notes | grep -Fx alice:users:700",
                       "stat -c '%U:%G:%a' /home/alice/.prefs | grep -Fx alice:users:640")
+    reset.succeed("test -e /home/alice/.local/share/vault/kept", "test ! -e /home/alice/.local/share/scratch",
+                  "su -s /bin/sh alice -c 'test -w /home/alice/.local/share'")
     reset.succeed("test ! -e /home/alice/scratch", "grep -Fx keep /persist/home/alice/notes/data")
     native.succeed("grep -Fx temporary /home/alice/scratch")
   '';

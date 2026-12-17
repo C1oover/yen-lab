@@ -38,18 +38,28 @@ let
   valid = all (s: check s rows) rows && all (h: check h whole &&
     check h (filter (s: s.user != h.owner) rows)) whole;
   binds = if reset then whole ++ filter (s: s.placement == "bind") rows else [];
-  entries = kind: map (s: {
-    ${kind} = s.path;
-    user = s.owner;
-    inherit (s) group mode;
-  }) (filter (s: s.kind == kind) binds);
+  # Preserve granular entries relative to their account. Preservation creates
+  # writable ancestors for user entries, including on the first reset boot.
+  scoped = s: (s.user or null) != null;
+  grouped = builtins.groupBy (s: s.user) (filter scoped binds);
+  entries = selected:
+    let ofKind = kind: map (s: {
+      ${kind} = s.path;
+      user = s.owner;
+      inherit (s) group mode;
+    }) (filter (s: s.kind == kind) selected);
+    in { directories = ofKind "directory"; files = ofKind "file"; };
+  relative = user: selected:
+    let home = homeOf user;
+    in { inherit home; } // entries (map (s: s // {
+      path = substring (stringLength home + 1) (-1) s.path;
+    }) selected);
   projection = {
     inherit rows;
     preservation = if binds == [] then { enable = false; } else {
       enable = true;
-      preserveAt.${backing} = {
-        directories = entries "directory";
-        files = entries "file";
+      preserveAt.${backing} = entries (filter (s: !(scoped s)) binds) // {
+        users = builtins.mapAttrs relative grouped;
       };
     };
   };

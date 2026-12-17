@@ -24,11 +24,13 @@ let
     };
   rejects = options: !(builtins.tryEval (builtins.deepSeq (example options) true)).success;
   binds = options: (example options).preservation.preserveAt."/persist";
-  dir = builtins.head (binds {}).directories;
+  alice = (binds {}).users.alice;
+  dir = builtins.head alice.directories;
   whole = { home = "whole"; };
 in {
-  effectiveHome = dir.directory == "/people/alice/notes" && dir.group == "team";
-  fileBind = (builtins.head (binds {}).files).mode == "0600";
+  effectiveHome = alice.home == "/people/alice" && dir.directory == "notes" && dir.group == "team";
+  fileBind = (builtins.head alice.files).mode == "0600";
+  noDuplicateBind = (binds {}).directories == [] && (binds {}).files == [] && (binds whole).users == {};
   persistent = !(example { root = "persistent"; }).preservation.enable;
   whole = builtins.length (example whole).rows == 2 && (binds whole).files == [] &&
     (builtins.head (binds whole).directories).directory == "/people/alice";
