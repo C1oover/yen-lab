@@ -4,7 +4,7 @@
 
 - [x] Replace ordinal names and custom workload scopes with independent declarations and Yen composition.
 - [x] Retain request and offer origins. Distinguish intended access from runtime evidence.
-- [ ] Host-selected bcachefs policy on existing mounts, with effective readback and failure tests.
+- [x] Host-selected bcachefs policy on existing mounts, with effective readback and failure tests.
 - [ ] One explicit synchronization binding with read-only and read-write roles. Keep backups independent.
 - [ ] Extract the protected transport backend and exercise revocation on receiver activation.
 - [ ] Test an independent consumer using synthetic user state and actual NixOS boots.

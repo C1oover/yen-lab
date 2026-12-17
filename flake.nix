@@ -27,7 +27,11 @@
         assert builtins.deepSeq report (passed == true);
         pkgs.writeText "yen-resources-${name}.json" (builtins.toJSON report);
     in {
-      lib = { inherit resolve; preservation = project; };
+      lib = {
+        inherit resolve;
+        preservation = project;
+        bcachefs = import ./adapters/bcachefs-module.nix;
+      };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;
       checks.x86_64-linux = {
