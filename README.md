@@ -2,6 +2,8 @@
 
 This is a framework. Consumers supply the systems and decide what to build and activate. All concrete declarations here are synthetic examples or tests.
 
+The [lab branch](https://github.com/C1oover/yen-lab/tree/lab) contains a separate consumer with its own flake and commit history. It pins a framework revision from this branch. See its [runtime checks](https://github.com/C1oover/yen-lab/blob/lab/STATUS.md) for what has been built and tested. Keep machine-specific changes on that branch.
+
 Declare state, service contracts and backup intent beside the feature that needs them. Select aspects locally with Yen. A pure Nix resolver derives ownership, placement and directed service edges. No central inventory is required.
 
 ```nix
