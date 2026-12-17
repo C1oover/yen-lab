@@ -15,16 +15,13 @@
       evaluated = yen.mkFlake { inherit inputs std; } ./example;
       resolve = import ./default.nix;
       instances = import ./lib/instances.nix;
-      speakerPlan = count:
-        let fleet = yen.mkFlake { inherit std instances count; } [ (import ./example/_speakers.nix) ];
-        in assert fleet.yen.ok; resolve fleet.resourceFacts;
-      speakers = builtins.removeAttrs (speakerPlan 20).nodes [ "controller" ];
+      fleet = import ./tests/fleet.nix { inherit yen std instances resolve pkgs; };
       project = import ./adapters/preservation.nix;
       plan = assert evaluated.yen.ok; resolve evaluated.resourceFacts;
       tests = import ./tests/default.nix;
       integration =
         assert yen.rev == std.rev && yen.narHash == std.narHash;
-        assert import ./tests/instances.nix { inherit yen std resolve speakers speakerPlan; };
+        assert fleet.integration;
         import ./tests/yen.nix { inherit yen std resolve plan; };
       # Keep the forced results as inspectable evidence for these synthetic fixtures.
       check = name: passed: report:
@@ -37,7 +34,7 @@
       checks.x86_64-linux = {
         pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests)) tests;
         yen = check "yen" integration { inherit integration plan; };
-        instances = import ./tests/instances-vm.nix { inherit pkgs speakers; };
+        inherit (fleet) instances;
         builders = import ./tests/builders.nix { inherit pkgs yen std; };
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
         service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };

@@ -4,6 +4,7 @@ Work only on this standalone library, using synthetic hosts, peers, disks and cr
 
 - Begin with `git status --short --branch` and the actual checkout. Use `nix develop`, then `nix-instantiate --eval --strict --json tests/default.nix`, `bash tests/diagnostics.sh` and `nix flake check --no-update-lock-file --show-trace -L`. Run boot and activation tests only in disposable guests. Verify exact output or run logs before claiming runtime success.
 - Review Yen core and std together at the same revision. Keep their API boundary in adapters/yen.nix. Compare the synthetic example plan across upgrades. Generate temporary test keys inside guests and keep credentials out of Git, logs and derivations.
+- Build the framework only. Keep concrete machines, roles and topologies in isolated examples or disposable fixtures. Expose no fleet or system configurations. Consumers own their deployments.
 - Compose deployment-specific tools from ordinary NixOS modules and upstream Yen kits where possible. Keep builder scheduling, credentials and activation out of the resolver.
 - Keep app syntax small. Use local app, deployment and provider declarations. Generate the IR and per-node plans without hand-maintained fleet or dataset inventories.
 - Normalize once. Keep the resolver in pure Nix. Derive ownership, guest placement and failure domains from deployment. Make diagnostics consume the same plan.

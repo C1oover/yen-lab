@@ -1,5 +1,7 @@
 # Yen resources
 
+This is a framework. Consumers supply the systems and decide what to build and activate. All concrete declarations here are synthetic examples or tests.
+
 Declare state, service contracts and backup intent beside the feature that needs them. Select aspects locally with Yen. A pure Nix resolver derives ownership, placement and directed service edges. No central inventory is required.
 
 ```nix
@@ -27,7 +29,7 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Recovery](docs/backup.md) covers encrypted upload and independent restore on a synthetic repository.
 
-[Workloads and instances](docs/workloads.md) covers reusable groups and repeated hosts. See the [speaker template](example/_speakers.nix).
+[Workloads and instances](docs/workloads.md) covers reusable groups and repeated hosts. See the [synthetic fixture](tests/fixtures/replicas.nix).
 
 [Distributed builds](docs/builders.md) uses Yen std and Nix to build for a separate client.
 

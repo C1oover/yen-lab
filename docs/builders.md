@@ -2,7 +2,7 @@
 
 Keep three decisions separate. A host selects a system, Nix chooses a compatible builder, and deployment decides where to activate the result. A builder needs the inputs to a derivation. It has no reason to receive the target's runtime identity or deployment credentials.
 
-[The example](../example/_builders.nix) uses the upstream `std.kits.remote-builders` assembly. Import it only in a deployment that wants this arrangement. The kit emits ordinary NixOS modules for a builder and a client. Nix schedules suitable derivations using `nix.buildMachines`. No resource declaration, guest placement rule or application service grant is involved.
+[The test fixture](../tests/fixtures/builders.nix) uses the upstream `std.kits.remote-builders` assembly. A consuming deployment can select the same kit independently. The kit emits ordinary NixOS modules for a builder and a client. Nix schedules suitable derivations using `nix.buildMachines`. No resource declaration, guest placement rule or application service grant is involved.
 
 **Trust boundary.** The pinned kit adds the build account to Nix's trusted users. That gives it root-equivalent power on the builder. Keep the pool dedicated to trusted clients and trust the builder with the build inputs and results. An SSH forced command alone cannot make arbitrary clients safe. Name resolution, SSH access, host key pinning, transport policy and key provisioning remain deployment responsibilities. Never put a private key in a derivation.
 

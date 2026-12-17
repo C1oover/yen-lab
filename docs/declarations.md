@@ -68,17 +68,17 @@ resources.needs = [ "catalog/search" ];
 
 An integer denotes TCP. An explicit offer accepts `{ protocol = "udp"; port = 5353; }`. By default the contract has one provider. A string request always requires exactly one match. A socket belongs to just one offer per node, protocol and port. An unused offer grants nothing.
 
-For a service repeated across nodes, opt in at every provider and choose the intended recipients at the consumer. See [the speaker fleet](../example/_speakers.nix).
+For a service repeated across nodes, opt in at every provider and choose the intended recipients at the consumer. See [the test fixture](../tests/fixtures/replicas.nix).
 
 ```nix
-resources.offers."audio/play" = { port = 5000; perNode = true; };
-# In the controller aspect
-resources.needs = [ { service = "audio/play"; select = "all"; } ];
+resources.offers."example/status" = { port = 5000; perNode = true; };
+# In the consumer aspect
+resources.needs = [ { service = "example/status"; select = "all"; } ];
 ```
 
 | Request field | Providers selected during evaluation |
 | --- | --- |
-| `node = "speaker-2";` | That specific node |
+| `node = "replica-2";` | That specific node |
 | `select = "local";` | The consumer's own node |
 | `select = "parent";` | The guest's current host |
 | `select = "any";` | One stable choice by rendezvous hashing |

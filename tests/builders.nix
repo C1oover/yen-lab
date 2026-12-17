@@ -2,13 +2,8 @@
 let
   # Feed the same NixOS modules to the test driver as to a normal host target.
   fleet = yen.mkFlake { inherit std; } [
-    (import ../example/_builders.nix)
-    ({ yen, ... }: {
-      yen.aspects.test-nodes = {
-        at = yen.kinds.host;
-        out = { host, sinks, ... }: { testNodes.${host.name}.imports = sinks.nixos; };
-      };
-    })
+    ./fixtures/builders.nix
+    ./fixtures/nodes.nix
   ];
 in
 assert fleet.yen.ok;
@@ -33,10 +28,10 @@ pkgs.testers.runNixOSTest {
       nix.settings.max-jobs = 0;
       environment.etc."payload.nix".text = ''
         builtins.derivation {
-          name = "speaker-payload";
+          name = "test-payload";
           system = builtins.currentSystem;
           builder = (builtins.storePath "${pkgs.bash}") + "/bin/bash";
-          args = [ "-c" "echo playback > $out" ];
+          args = [ "-c" "echo distributed > $out" ];
         }
       '';
     };
@@ -60,8 +55,8 @@ pkgs.testers.runNixOSTest {
     client.fail(build, timeout=timedelta(seconds=30))
     builder.succeed("mkdir -p /run/authorized; echo " + shlex.quote(forced + public) + " > /run/authorized/nixbuild")
     out = client.succeed(build, timeout=timedelta(seconds=90)).strip()
-    assert out.startswith("/nix/store/") and out.endswith("-speaker-payload"), out
+    assert out.startswith("/nix/store/") and out.endswith("-test-payload"), out
     for guest in (builder, client):
-        guest.succeed(f"nix-store --check-validity {out} && grep -Fx playback {out}")
+        guest.succeed(f"nix-store --check-validity {out} && grep -Fx distributed {out}")
   '';
 }

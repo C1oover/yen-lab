@@ -1,8 +1,7 @@
-{ yen, std, resolve, speakers, speakerPlan }:
+{ yen, std, resolve, replicas, edges, expanded }:
 let
   inherit (builtins) attrNames attrValues head length;
-  edges = (speakerPlan 20).nodes.controller.outgoing;
-  stateIds = map (node: (head node.state).id) (attrValues speakers);
+  stateIds = map (node: (head node.state).id) (attrValues replicas);
   fixture = yen.mkFlake { inherit std; } [
     ../adapters/yen.nix
     ({ yen, ... }: {
@@ -21,11 +20,11 @@ let
   nodes = assert fixture.yen.ok; (resolve fixture.resourceFacts).nodes;
 in
 assert length edges == 20;
-assert builtins.all (e: e.provider.workload == "playback" &&
-  speakers.${e.provider.node}.incoming == [ e ]) edges;
+assert builtins.all (e: e.provider.workload == "sample" &&
+  replicas.${e.provider.node}.incoming == [ e ]) edges;
 assert length stateIds == 20 && length (attrNames (builtins.groupBy (id: id) stateIds)) == 20;
-assert builtins.removeAttrs (speakerPlan 21).nodes [ "controller" "speaker-21" ] == speakers;
-assert builtins.all (n: (head n.state).workload == "playback") (attrValues speakers);
+assert builtins.removeAttrs expanded [ "controller" "replica-21" ] == replicas;
+assert builtins.all (n: (head n.state).workload == "sample") (attrValues replicas);
 assert nodes.child.parent == "box" && length nodes.child.outgoing == 1;
 assert length nodes.box.outgoing == 2 && length nodes.catalog.incoming == 3;
 assert builtins.all (edge: edge.consumer.workload == "screen") nodes.catalog.incoming;
