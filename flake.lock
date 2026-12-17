@@ -1,5 +1,64 @@
 {
   "nodes": {
+    "age": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1792507013,
+        "narHash": "sha256-8tKjSQajD3mUND1GaAuaWTcuyUpgcGsh5V+l4ibzC7U=",
+        "owner": "ryantm",
+        "repo": "agenix",
+        "rev": "5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ryantm",
+        "repo": "agenix",
+        "rev": "5e5b88a0c8e56f291a108c2fe9934054d9745b2e",
+        "type": "github"
+      }
+    },
+    "awl": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1780962195,
+        "narHash": "sha256-jD/JrTY1uSeT16QZuxgOpPoQ1krCwnBErTXixBeKcYg=",
+        "owner": "C1oover",
+        "repo": "anywherelanix",
+        "rev": "c2b7101d84638f53131fa02157c6146b59c284a7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "C1oover",
+        "repo": "anywherelanix",
+        "rev": "c2b7101d84638f53131fa02157c6146b59c284a7",
+        "type": "github"
+      }
+    },
+    "micro": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795298370,
+        "narHash": "sha256-mruPu1cqOVBxPiRwrh6r1tnX1OAzMggy+rDk6YuqhK8=",
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "rev": "430a46d03ef15f1b8b715fafa85f21847960b783",
+        "type": "github"
+      },
+      "original": {
+        "owner": "microvm-nix",
+        "repo": "microvm.nix",
+        "rev": "430a46d03ef15f1b8b715fafa85f21847960b783",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 315532800,
@@ -28,6 +87,23 @@
         "type": "github"
       }
     },
+    "rekey": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1791547681,
+        "narHash": "sha256-UdHmeDLs0FyyJzkUZs9VEANFOt+3FZNT39Vyyoj4h/g=",
+        "owner": "oddlama",
+        "repo": "agenix-rekey",
+        "rev": "87e5d5f2ca5de294eb5386c2773b94d58ec9773b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "oddlama",
+        "repo": "agenix-rekey",
+        "rev": "87e5d5f2ca5de294eb5386c2773b94d58ec9773b",
+        "type": "github"
+      }
+    },
     "resources": {
       "inputs": {
         "nixpkgs": "nixpkgs",
@@ -36,22 +112,25 @@
         "yen-std": "yen-std"
       },
       "locked": {
-        "lastModified": 1797474587,
-        "narHash": "sha256-sl3c1KTAbTh29eyI6pi8IYpQXbGiimx4tmK31q1DAT8=",
+        "lastModified": 1797476166,
+        "narHash": "sha256-QKsvBZD1heg6ttc/lc0zjxlB10coQbGHsiK1tbKoXvw=",
         "ref": "refs/heads/main",
-        "rev": "e810a57bbd305a20e2eb42b180c5f6e32d0b9286",
-        "revCount": 22,
+        "rev": "3a0280ac4fcba835af5c56e8db2fd878e28c79af",
+        "revCount": 24,
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       },
       "original": {
-        "rev": "e810a57bbd305a20e2eb42b180c5f6e32d0b9286",
+        "rev": "3a0280ac4fcba835af5c56e8db2fd878e28c79af",
         "type": "git",
         "url": "file:///home/dev/yen-resources"
       }
     },
     "root": {
       "inputs": {
+        "age": "age",
+        "awl": "awl",
+        "micro": "micro",
         "nixpkgs": [
           "resources",
           "nixpkgs"
@@ -60,6 +139,7 @@
           "resources",
           "preservation"
         ],
+        "rekey": "rekey",
         "resources": "resources",
         "yen": [
           "resources",
