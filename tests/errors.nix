@@ -3,6 +3,15 @@ let
   resolve = import ../default.nix;
   provider = { app = "search"; body.offers."work/search" = 5000; };
   request = { app = "client"; body.needs = [ "work/search" ]; };
+  repeated = port: protocol: {
+    app = "search";
+    body.offers."work/search" = { inherit port protocol; perNode = true; };
+  };
+  replica = repeated 5000 "tcp";
+  need = spec: { app = "client"; body.needs = [ ({ service = "work/search"; } // spec) ]; };
+  unavailable = spec: bad "unresolved service requested by client on main" {
+    hosts = { main = [ (need spec) ]; other = [ replica ]; };
+  };
   bad = message: facts: { inherit message; result = resolve facts; };
 in {
   invalidHosts = bad "expected a set of hosts" { hosts = []; };
@@ -27,6 +36,31 @@ in {
   };
   missing = bad "unresolved service requested by client" { hosts.main = [ request ]; };
   ambiguous = bad "duplicate service work/search from" { hosts = { a = [ provider ]; b = [ provider ]; }; };
+  mixed = bad "duplicate service work/search from" { hosts = { a = [ provider ]; b = [ replica ]; }; };
+  sameNode = bad "duplicate provider of work/search on" {
+    hosts.main = [ replica ((repeated 5001 "tcp") // { app = "other"; }) ];
+  };
+  protocols = bad "inconsistent protocols for work/search" {
+    hosts = { a = [ replica ]; b = [ (repeated 5001 "udp") ]; };
+  };
+  implicit = bad "ambiguous service work/search for" {
+    hosts = { a = [ replica ]; b = [ replica request ]; };
+  };
+  noLocal = unavailable { select = "local"; };
+  noParent = unavailable { select = "parent"; };
+  noNamed = unavailable { node = "absent"; };
+  noCandidates = bad "unresolved service requested by client on main" {
+    hosts.main = [ (need { select = "any"; }) ];
+  };
+  conflicting = bad "invalid service request at" {
+    hosts.main = [ replica (need { node = "main"; select = "all"; }) ];
+  };
+  unknown = bad "invalid service request at" {
+    hosts.main = [ replica (need { select = "closest"; }) ];
+  };
+  conflictingRequests = bad "duplicate request" {
+    hosts.main = [ replica { app = "client"; body.needs = [ "work/search" { service = "work/search"; select = "all"; } ]; } ];
+  };
   request = bad "duplicate request" {
     hosts.main = [ provider { app = "reader"; body.needs = request.body.needs ++ request.body.needs; } ];
   };

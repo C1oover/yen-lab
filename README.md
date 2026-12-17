@@ -29,6 +29,8 @@ See [reset and Preservation](docs/preservation.md) for the dry-run projection an
 
 [Workloads and instances](docs/workloads.md) covers reusable groups and repeated hosts. See the [speaker template](example/_speakers.nix).
 
+[Distributed builds](docs/builders.md) uses Yen std and Nix to build for a separate client.
+
 ## Development
 
 Use Nix with flakes and nix-command. The pure checks work offline without flake inputs. Development shell and builds target x86_64-linux.
@@ -42,7 +44,7 @@ nix eval --json .#plan.nodes.studio
 nix flake check --no-update-lock-file --show-trace -L
 ```
 
-For a single target use `nix build --no-link -L .#checks.x86_64-linux.reset`. Substitute `service`, `storage` or `backup` for the other VM cases. Use `nix log .#checks.x86_64-linux.reset` for the builder log. Nix may reuse previously built tests. The `pure` and `yen` targets produce JSON reports. Run `nix develop` for jq, Git, nixfmt, deadnix and statix.
+For a single target use `nix build --no-link -L .#checks.x86_64-linux.reset`. Substitute `service`, `storage`, `backup`, `instances` or `builders` for the other VM cases. Use `nix log .#checks.x86_64-linux.reset` for the builder log. Nix may reuse previously built tests. The `pure` and `yen` targets produce JSON reports. Run `nix develop` for jq, Git, nixfmt, deadnix and statix.
 
 Nix warns about custom outputs such as `tests` and `plan`. The standard `checks` output forces the pure results, the Yen integration assertions and the synthetic plan before building the reports.
 

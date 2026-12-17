@@ -66,7 +66,7 @@ let
   siteOf = node: sites.${parents.${node} or node}.body.site or null;
   storage = import ./lib/state.nix c units;
   state = storage.rows;
-  services = import ./lib/services.nix c units;
+  services = import ./lib/services.nix c { inherit units parents; };
   backups = import ./lib/backups.nix c { inherit units state siteOf; };
   project = node: _:
     let localGroups = filter (w: w.node == node) groups;

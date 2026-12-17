@@ -35,7 +35,7 @@ let
   withUser = apps: { hosts.main = [ home ]; users.main.writer = apps; };
   withSystem = apps: { hosts.main = apps; };
   badPath = path: rejects (withUser [ (claim "bad" { state.x = path; }) ]);
-  results = (import ./workloads.nix) // (import ./placement.nix) // (import ./preservation.nix) // builtins.mapAttrs (_: case: !(tryEval (deepSeq case.result true)).success) (import ./errors.nix) // {
+  results = (import ./services.nix) // (import ./workloads.nix) // (import ./placement.nix) // (import ./preservation.nix) // builtins.mapAttrs (_: case: !(tryEval (deepSeq case.result true)).success) (import ./errors.nix) // {
     revokeBoth = let revoked = (resolve (data // { guests.worker = worker // { apps = []; }; })).nodes;
       in revoked.main.incoming == [] && revoked.worker.outgoing == [] && revoked.worker.parent == "main";
     scopedPlans = main.backups != [] && plan.nodes.offsite.state == [] && plan.nodes.offsite.backups == [] && guest.state == [];

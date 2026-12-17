@@ -66,7 +66,25 @@ resources.offers."catalog/search" = 5000;
 resources.needs = [ "catalog/search" ];
 ```
 
-An integer denotes TCP. An explicit offer accepts `{ protocol = "udp"; port = 5353; }`. Only one provider per scoped contract and one listener per node, protocol and port are admitted in this version. No provider, duplicate provider, repeated request and ambiguous sockets fail. An unused offer produces no grant. A trusted request produces a single directed edge with two projections. There is no runtime grant request.
+An integer denotes TCP. An explicit offer accepts `{ protocol = "udp"; port = 5353; }`. By default the contract has one provider. A string request always requires exactly one match. A socket belongs to just one offer per node, protocol and port. An unused offer grants nothing.
+
+For a service repeated across nodes, opt in at every provider and choose the intended recipients at the consumer. See [the speaker fleet](../example/_speakers.nix).
+
+```nix
+resources.offers."audio/play" = { port = 5000; perNode = true; };
+# In the controller aspect
+resources.needs = [ { service = "audio/play"; select = "all"; } ];
+```
+
+| Request field | Providers selected during evaluation |
+| --- | --- |
+| `node = "speaker-2";` | That specific node |
+| `select = "local";` | The consumer's own node |
+| `select = "parent";` | The guest's current host |
+| `select = "any";` | One stable choice by rendezvous hashing |
+| `select = "all";` | Every provider, including future additions |
+
+Each match yields one directed edge in both node plans. Review membership changes as authorization changes. With `any`, adding a provider can only move clients to that provider. There is no health probing or runtime failover. Missing matches, mixed protocols, multiple providers on one node and repeated requests by one subject fail evaluation. The selectors describe intent only. They open no ports.
 
 ## Automatic backup candidates
 

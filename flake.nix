@@ -18,7 +18,7 @@
       speakerPlan = count:
         let fleet = yen.mkFlake { inherit std instances count; } [ (import ./example/_speakers.nix) ];
         in assert fleet.yen.ok; resolve fleet.resourceFacts;
-      speakers = (speakerPlan 20).nodes;
+      speakers = builtins.removeAttrs (speakerPlan 20).nodes [ "controller" ];
       project = import ./adapters/preservation.nix;
       plan = assert evaluated.yen.ok; resolve evaluated.resourceFacts;
       tests = import ./tests/default.nix;
@@ -38,6 +38,7 @@
         pure = check "pure" (tests != {} && builtins.all (v: v == true) (builtins.attrValues tests)) tests;
         yen = check "yen" integration { inherit integration plan; };
         instances = import ./tests/instances-vm.nix { inherit pkgs speakers; };
+        builders = import ./tests/builders.nix { inherit pkgs yen std; };
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
         service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };
         storage = import ./tests/storage.nix { inherit pkgs resolve; };
