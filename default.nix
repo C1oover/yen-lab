@@ -5,13 +5,14 @@ let
   inherit (builtins) attrNames attrValues concatLists deepSeq elem
     filter hasAttr isAttrs isList mapAttrs toJSON;
   inherit (c) each fields index label require;
-  input = fields "generated facts" [ "hosts" "guests" "users" ] facts;
+  input = fields "generated facts" [ "hosts" "guests" "users" "external" ] facts;
   scopes = name:
     let entries = input.${name} or {};
     in require (isAttrs entries) ("expected a set of " + name) entries;
   hosts = scopes "hosts";
   guests = scopes "guests";
   users = scopes "users";
+  external = scopes "external";
   parents = mapAttrs (g: raw:
     let x = fields g [ "on" "apps" ] raw;
     in require (label g && !(hasAttr g hosts) && label (x.on or null) &&
@@ -25,14 +26,15 @@ let
       subject = { inherit node user app; };
       origin = entry.origin or app;
       body = fields (origin + " on " + node)
-        [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ] (entry.body or null);
+        (if hasAttr node external then [ "needs" "shares" ]
+         else [ "site" "root" "home" "runAs" "state" "needs" "offers" "vault" ]) (entry.body or null);
       system = user == null;
     in require (label app && builtins.isString origin && origin != "") ("invalid aspect name or origin on " + node)
     (require ((!(body ? site) || (system && hasAttr node hosts && label body.site)) &&
         (!(body ? root) || (system && elem body.root [ "persistent" "reset" ])) &&
         (!(body ? home) || (!system && elem body.home [ "whole" "granular" "native" ])) &&
         (!(body ? runAs) || (system && label body.runAs)) &&
-        isAttrs (body.state or {}) && isAttrs (body.offers or {}) && isList (body.needs or []))
+        isAttrs (body.shares or {}) && isAttrs (body.state or {}) && isAttrs (body.offers or {}) && isList (body.needs or []))
        ("invalid deployment policy at " + toJSON subject)
        (subject // { inherit subject body origin; }));
   contributions = node: user: apps:
@@ -43,14 +45,22 @@ let
     require (hasAttr node machines && isAttrs byUser) ("invalid user scope on " + node)
       (concatLists (each (user: apps: require (label user)
         ("invalid account on " + node) (contributions node user apps)) byUser))) users);
-  units = attrValues (index "app in scope" (u: toJSON u.subject) (machineUnits ++ userUnits));
+  manual = concatLists (each (node: apps:
+    require (label node && !(hasAttr node machines)) ("invalid external peer " + node)
+      (contributions node null apps)) external);
+  units = attrValues (index "app in scope" (u: toJSON u.subject) (machineUnits ++ userUnits ++ manual));
   sites = index "site on host" (u: u.node) (filter (u: u.body ? site) units);
   siteOf = node: sites.${parents.${node} or node}.body.site or null;
   storage = import ./lib/state.nix c units;
   state = storage.rows;
+  sync = import ./lib/sync.nix c { inherit state manual; };
   services = import ./lib/services.nix c { inherit units parents; };
   backups = import ./lib/backups.nix c { inherit units state siteOf; };
-  project = node: _: {
+  access = node: {
+    outgoing = filter (e: e.consumer.node == node) services.flows;
+    sync = sync node;
+  };
+  project = node: _: access node // {
     root = storage.rootOf node;
     wholeHomes = storage.wholeOn node;
     parent = parents.${node} or null;
@@ -58,10 +68,10 @@ let
     state = filter (s: s.node == node) state;
     offers = filter (p: p.provider.node == node) services.offers;
     incoming = filter (e: e.provider.node == node) services.flows;
-    outgoing = filter (e: e.consumer.node == node) services.flows;
     backups = filter (j: j.source == node) backups;
   };
-  plan = { schema = 2; stage = "intent"; nodes = mapAttrs project machines; };
+  plan = { schema = 2; stage = "intent"; nodes = mapAttrs project machines;
+    external = mapAttrs (name: _: access name) external; };
 in
   require (hosts != {} && builtins.all label (attrNames hosts)) "missing or invalid hosts"
     (deepSeq [ parents units sites state services backups plan ] plan)

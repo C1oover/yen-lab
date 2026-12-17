@@ -31,6 +31,7 @@
         inherit resolve;
         preservation = project;
         bcachefs = import ./adapters/bcachefs-module.nix;
+        experimental.syncthing = import ./adapters/syncthing.nix;
       };
       yenModules.resources = import ./adapters/yen.nix;
       inherit plan tests integration;
@@ -42,6 +43,7 @@
         reset = import ./tests/reset.nix { inherit pkgs resolve project; inherit (inputs) preservation; };
         service = import ./tests/service.nix { inherit pkgs plan resolve; facts = evaluated.resourceFacts; };
         storage = import ./tests/storage.nix { inherit pkgs resolve; };
+        sync = import ./tests/syncthing.nix { inherit pkgs resolve; };
         backup = import ./tests/backup.nix { inherit pkgs resolve project; };
       };
       devShells.x86_64-linux.default = pkgs.mkShellNoCC {

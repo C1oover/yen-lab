@@ -14,11 +14,13 @@ let
           helper.resources.needs = [ "catalog/search" ];
           search.resources.offers."catalog/search" = 5000;
         };
+        external.mobile.use = [ yen.aspects.helper ];
         host.catalog.use = [ yen.aspects.search ];
       };
     })
   ];
-  nodes = assert fixture.yen.ok; (resolve fixture.resourceFacts).nodes;
+  plan = assert fixture.yen.ok; resolve fixture.resourceFacts;
+  inherit (plan) nodes;
   check = node:
     let state = builtins.head node.state; edge = builtins.head node.outgoing;
     in state.user == "lee" && state.owner == "lee" && state.path == ".local/share/sample" &&
@@ -26,5 +28,6 @@ let
       edge.offeredBy == "aspect:search" && builtins.elem edge nodes.catalog.incoming;
 in
 assert nodes.child.parent == "box" && nodes.box.guests == [ "child" ];
-assert check nodes.child && check nodes.box && builtins.length nodes.catalog.incoming == 2;
+assert check nodes.child && check nodes.box && builtins.length nodes.catalog.incoming == 3;
+assert !(nodes ? mobile) && (builtins.head plan.external.mobile.outgoing).consumer.node == "mobile";
 true

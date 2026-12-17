@@ -18,6 +18,7 @@ An entry requests survival across resets. Omission makes no assertion about eras
 | `group`, `mode` | Null group defers to the actual owner's primary group. Directories use `0700` and files `0600` unless overridden. |
 | `class` | `"private"` permits only explicitly requested encrypted backups. `"local"` forbids export. Neither grants remote read access. |
 | `dataset` | Optional logical name like `"writer/papers"`. It confers no sharing rights. |
+| `sync` | Optional `ro` or `rw` for private directories with a dataset. Omission grants nothing. |
 | `backups` | Number of additional independent off-site ciphertext targets. Defaults to zero. |
 | `performance` | Optional `write`, `rest`, `read` labels for initial writes, background placement and read promotion. |
 | `redundancy` | Optional `copies` or `parity` as a positive count. The two forms are exclusive. |
@@ -53,7 +54,7 @@ resources.state.papers = import ../people/_papers.nix "/srv/papers" // {
 };
 ```
 
-These are two local paths. A backup vault needs no papers binding at all. Creating a second binding never copies or syncs contents. Explicit sync and plaintext reader authorization are future features.
+These are two local paths. A backup vault needs no papers binding at all. Creating a second binding never copies or syncs contents. See [explicit sharing](sync.md) for separate sync authorization.
 
 ## Service relationships
 

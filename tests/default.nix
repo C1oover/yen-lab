@@ -35,7 +35,7 @@ let
   withUser = apps: { hosts.main = [ home ]; users.main.writer = apps; };
   withSystem = apps: { hosts.main = apps; };
   badPath = path: rejects (withUser [ (claim "bad" { state.x = path; }) ]);
-  results = (import ./services.nix) // (import ./placement.nix) // (import ./preservation.nix) // builtins.mapAttrs (_: case: !(tryEval (deepSeq case.result true)).success) (import ./errors.nix) // {
+  results = (import ./sync.nix) // (import ./services.nix) // (import ./placement.nix) // (import ./preservation.nix) // builtins.mapAttrs (_: case: !(tryEval (deepSeq case.result true)).success) (import ./errors.nix) // {
     origin = (head guest.outgoing).requestedBy == "reader" &&
       (head guest.outgoing).offeredBy == "search" && (head main.backups).requestedBy == "papers";
     noImplicitIsolation = !(head guest.outgoing ? enforcement);

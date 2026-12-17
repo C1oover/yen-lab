@@ -14,7 +14,7 @@ let
     let
       x = fields (u.app + "." + key)
         [ "path" "kind" "owner" "group" "mode" "dataset" "class"
-          "backups" "performance" "redundancy" ]
+          "sync" "backups" "performance" "redundancy" ]
         (if isString raw then { path = raw; } else raw);
       inherit (u) node user app;
       id = toJSON [ node user app key ];
@@ -26,6 +26,7 @@ let
       mode = x.mode or (if kind == "file" then "0600" else "0700");
       class = x.class or "private";
       dataset = x.dataset or null;
+      sync = x.sync or null;
       backups = x.backups or 0;
       performance = fields id [ "write" "rest" "read" ] (x.performance or {});
       redundancy = fields id [ "copies" "parity" ] (x.redundancy or {});
@@ -42,6 +43,8 @@ let
         ("invalid permissions or kind " + id)
       (require (elem class [ "private" "local" ] &&
           (dataset == null || c.contract dataset) && isInt backups && backups >= 0 &&
+          (sync == null || (elem sync [ "ro" "rw" ] && dataset != null &&
+            kind == "directory" && class == "private")) &&
           (class != "local" || backups == 0))
         ("invalid data policy or export of local data " + id)
       (require (all label (builtins.attrValues performance) &&
@@ -49,7 +52,7 @@ let
         ("invalid placement or redundancy " + id)
       {
         inherit (u) origin; inherit id node user app key path kind owner group mode class dataset
-          backups performance redundancy placement;
+          sync backups performance redundancy placement;
       })));
   rows = concatMap (u: each (normalize u) (u.body.state or {})) units;
   below = a: b: substring 0 (stringLength a + 1) b == a + "/";

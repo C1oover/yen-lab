@@ -12,10 +12,14 @@ in {
   yen = {
     # Yen forwards only nonempty sinks. Mark each selected machine, even when it contributes no resources of its own.
     aspects.yen-resources-scope = {
-      at = yen.at.anyOf [ yen.kinds.host yen.kinds.guest ];
+      at = yen.at.anyOf [ yen.kinds.host yen.kinds.guest yen.kinds.external ];
       resources = {};
     };
     kinds = {
+      root.spawns.external = _: yen.external;
+      external.sinks.resources = sink ({ external, resources, ... }: {
+        resourceFacts.external.${external.name} = collect resources;
+      });
       host.sinks.resources = sink ({ host, resources, ... }: {
         resourceFacts.hosts.${host.name} = collect resources;
       });
